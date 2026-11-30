@@ -17,7 +17,7 @@ const LINE = '#EADCCF';
 /**
  * The classes that took place, as a printable record: one block per day and
  * instructor ("8 nëntor 2026, e martë · instruktore Almira Iseberi"), then a
- * line per class: "08:00–08:50   Klient 1, Klient 2, Klient 3".
+ * line per class: "08:00–08:50   Klient 1, Klient 2, Klient 3"; at the end only the number of classes.
  * Helvetica covers ë and ç (WinAnsi), so no font file is needed.
  */
 export function historyPdf(opts: { title: string; period: string; scope: string; classes: HistoryClass[] }): Promise<Buffer> {
@@ -75,12 +75,10 @@ export function historyPdf(opts: { title: string; period: string; scope: string;
   }
 
   // Totals
-  const people = opts.classes.reduce((n, c) => n + c.participants.length, 0);
-  const hours = Math.round(opts.classes.reduce((n, c) => n + (+c.endsAt - +c.startsAt), 0) / 360_000) / 10;
   roomFor(50);
   doc.moveTo(left, doc.y).lineTo(left + width, doc.y).lineWidth(0.8).strokeColor(BURGUNDY).stroke();
   doc.moveDown(0.6);
-  doc.font('Helvetica-Bold').fontSize(11).fillColor(INK).text(`Gjithsej: ${opts.classes.length} klasa · ${people} pjesëmarrëse · ${String(hours).replace('.', ',')} orë`, left);
+  doc.font('Helvetica-Bold').fontSize(11).fillColor(INK).text(`Gjithsej: ${opts.classes.length} ${opts.classes.length === 1 ? 'klasë' : 'klasa'}`, left);
   doc.font('Helvetica').fontSize(8.5).fillColor(SOFT).text(`Nxjerrë më ${formatStudio(new Date(), 'd LLLL yyyy, HH:mm', 'sq')}`);
 
   doc.end();
