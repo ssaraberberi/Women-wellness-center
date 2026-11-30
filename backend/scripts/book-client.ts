@@ -12,7 +12,7 @@
  */
 import { DateTime } from 'luxon';
 import { prisma } from '../src/lib/prisma.js';
-import { TZ, formatStudio } from '../src/lib/time.js';
+import { TZ, formatStudio, studioDate, studioDayRange } from '../src/lib/time.js';
 import { bookClass } from '../src/services/booking.js';
 import { spendCredits, usableCredits } from '../src/services/credits.js';
 import { audit } from '../src/lib/settings.js';
@@ -68,12 +68,24 @@ async function main() {
         orderBy: { expiresAt: 'asc' },
       })
     : null;
+  // BACKDATE=1: a package registered after the class (a trial paid for it and
+  // entered later) starts from the morning of the class instead; its end stays.
+  const dayStart = studioDayRange(studioDate(session.startsAt)).from;
+  const later = over && !covering && process.env.BACKDATE === '1' && credits < session.classType.creditsRequired
+    ? await prisma.creditWallet.findFirst({
+        where: { userId: c.id, remaining: { gte: session.classType.creditsRequired }, expiresAt: { gt: new Date() }, purchase: { status: 'ACTIVE', startsAt: { gt: session.startsAt } } },
+        include: { purchase: true },
+        orderBy: { createdAt: 'asc' },
+      })
+    : null;
+  const wallet = covering ?? later;
   const current = session.instructor?.user.profile ? `${session.instructor.user.profile.firstName} ${session.instructor.user.profile.lastName}`.trim() : '—';
 
   console.log(APPLY ? 'Applying:' : 'Preview — nothing is changed without --apply:');
   console.log(`  client: ${c.profile?.firstName} ${c.profile?.lastName} <${c.email ?? c.username ?? '—'}> ${c.status} · sessions she can use: ${credits}`);
   if (covering) console.log(`  from package "${covering.purchase.nameSnapshot}" (${covering.purchase.status}), valid on that date: ${covering.remaining} → ${covering.remaining - session.classType.creditsRequired}`);
-  if (over && credits < session.classType.creditsRequired && !covering) throw new Error('No package of hers covered that date. Nothing changed.');
+  if (later) console.log(`  package "${later.purchase.nameSnapshot}" registered ${formatStudio(later.purchase.startsAt!, 'd LLL HH:mm')} → starts ${formatStudio(dayStart, 'd LLL HH:mm')} (end unchanged); ${later.remaining} → ${later.remaining - session.classType.creditsRequired}`);
+  if (over && credits < session.classType.creditsRequired && !wallet) throw new Error('No package of hers covered that date (BACKDATE=1 lets a package registered later cover it). Nothing changed.');
   console.log(`  class:  ${session.classType.name} ${formatStudio(session.startsAt, 'EEE d LLL HH:mm')}–${formatStudio(session.endsAt, 'HH:mm')} · ${session._count.bookings}/${session.capacity} booked · instructor ${current}`);
   if (teacher && teacher.userId !== session.instructorId) console.log(`  instructor → ${teacher.name}`);
   if (already) console.log('  she is already booked in this class: nothing to do');
@@ -94,10 +106,11 @@ async function main() {
   const b = await prisma.$transaction(async (tx) => {
     const taken = await tx.classBooking.count({ where: { sessionId: session.id, status: 'BOOKED' } });
     if (taken >= session.capacity) throw new Error(`The class is full (${taken}/${session.capacity})`);
+    if (later) await tx.membershipPurchase.update({ where: { id: later.purchaseId }, data: { startsAt: dayStart } });
     const booking = await tx.classBooking.create({
       data: { sessionId: session.id, userId: c.id, status: 'BOOKED', source: 'ADMIN', creditsUsed: session.classType.creditsRequired, idempotencyKey: `desk:${c.id}:${session.id}`, bookedAt: new Date() },
     });
-    const { walletId } = await spendCredits(tx, { userId: c.id, credits: session.classType.creditsRequired, at: session.startsAt, bookingId: booking.id, actorId: admin.id, walletId: covering?.id });
+    const { walletId } = await spendCredits(tx, { userId: c.id, credits: session.classType.creditsRequired, at: session.startsAt, bookingId: booking.id, actorId: admin.id, walletId: wallet?.id });
     await tx.classBooking.update({ where: { id: booking.id }, data: { walletId } });
     await tx.classAttendance.create({ data: { bookingId: booking.id, status: 'PRESENT', markedById: admin.id } });
     await audit(tx, admin.id, 'booking.create_for_client', 'class_booking', booking.id, { userId: c.id, sessionId: session.id, pay: 'credits', after: true });
