@@ -103,6 +103,7 @@ const dict = {
   capacity: ['Kapaciteti', 'Capacity'],
   available: ['Të lira', 'Available'],
   suggestedForYou: ['E sugjeruar për ty', 'Suggested for you'],
+  exportPdf: ['Eksporto PDF', 'Export PDF'],
   editInstructor: ['Ndrysho instruktoren', 'Change instructor'],
   classOverInstructorOnly: ['Klasa ka mbaruar: mund të ndryshohet vetëm instruktorja. Asaj nuk i dërgohet njoftim.', 'The class is over: only its instructor can be changed. Nobody is notified.'],
   otherTimes: ['Orare të tjera', 'Other times'],

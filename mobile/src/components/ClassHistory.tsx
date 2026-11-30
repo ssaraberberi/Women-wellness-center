@@ -2,12 +2,14 @@ import Feather from '@expo/vector-icons/Feather';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { api } from '@/lib/api';
+import * as WebBrowser from 'expo-web-browser';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Alert } from '@/lib/alert';
+import { API_URL, api } from '@/lib/api';
 import { addDays, longDate, monthTitle, todayISO } from '@/lib/format';
-import { useT } from '@/lib/i18n';
+import { errorText, useT } from '@/lib/i18n';
 import { colors, fonts, radius, shadow, space } from '@/theme';
-import { EmptyState, ErrorState, Gap, Header, Row, Screen, Segmented, SkeletonList, Stat, Text } from './ui';
+import { Button, EmptyState, ErrorState, Gap, Header, Row, Screen, Segmented, SkeletonList, Stat, Text } from './ui';
 
 interface Item { id: string; date: string; start: string; end: string; className: string; instructor: string | null; participants: number; present: number; absent: number }
 interface History { classes: Item[]; totals: { classes: number; participants: number; hours: number } }
@@ -44,9 +46,35 @@ export function ClassHistoryScreen({ admin }: { admin?: boolean }) {
   }, [q.data]);
   const isThisMonth = month === first(todayISO());
 
+  /* The PDF of this month (and this instructor), opened as a page the phone or
+     browser can save, print or share. The API hands out a five-minute link. */
+  const [exporting, setExporting] = useState(false);
+  const exportPdf = async () => {
+    // On the web a tab opened after the request would be blocked: open it first.
+    const tab = Platform.OS === 'web' ? window.open('', '_blank') : null;
+    setExporting(true);
+    try {
+      const { path } = await api<{ path: string }>('POST', '/classes/history/export', {
+        body: { from, to, ...(admin && instructorId !== 'all' ? { instructorId } : {}) },
+      });
+      const url = API_URL + path;
+      if (Platform.OS === 'web') {
+        if (tab) tab.location.href = url;
+        else window.location.href = url;
+      } else {
+        await WebBrowser.openBrowserAsync(url);
+      }
+    } catch (e) {
+      tab?.close();
+      Alert.alert('DUA', errorText(e, lang));
+    } finally {
+      setExporting(false);
+    }
+  };
+
   return (
     <Screen refreshing={q.isRefetching} onRefresh={() => void q.refetch()}>
-      <Header title={t('classHistory')} back subtitle={t('classHistorySub')} />
+      <Header title={t('classHistory')} back subtitle={t('classHistorySub')} right={<Button small icon="download" title={t('exportPdf')} onPress={() => void exportPdf()} loading={exporting} />} />
       <View style={styles.monthBar}>
         <Pressable accessibilityLabel={t('back')} onPress={() => setMonth(shift(month, -1))} style={styles.arrow}>
           <Feather name="chevron-left" size={18} color={colors.ink} />
