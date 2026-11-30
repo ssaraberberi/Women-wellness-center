@@ -58,10 +58,22 @@ async function main() {
     teacher = { userId: found[0].userId, name: `${found[0].user.profile?.firstName} ${found[0].user.profile?.lastName}`.trim() };
   }
   const credits = await usableCredits(prisma, c.id, session.startsAt);
+  // For a class that is over: the package that covered its date, even if it has
+  // expired since (a trial used for that very class, recorded late).
+  const over = !(session.status === 'SCHEDULED' && session.endsAt > new Date());
+  const covering = over && credits < session.classType.creditsRequired
+    ? await prisma.creditWallet.findFirst({
+        where: { userId: c.id, remaining: { gte: session.classType.creditsRequired }, expiresAt: { gt: session.startsAt }, purchase: { status: { in: ['ACTIVE', 'EXPIRED'] }, OR: [{ startsAt: null }, { startsAt: { lte: session.startsAt } }] } },
+        include: { purchase: true },
+        orderBy: { expiresAt: 'asc' },
+      })
+    : null;
   const current = session.instructor?.user.profile ? `${session.instructor.user.profile.firstName} ${session.instructor.user.profile.lastName}`.trim() : '—';
 
   console.log(APPLY ? 'Applying:' : 'Preview — nothing is changed without --apply:');
-  console.log(`  client: ${c.profile?.firstName} ${c.profile?.lastName} <${c.email ?? c.username ?? '—'}> · sessions she can use: ${credits}`);
+  console.log(`  client: ${c.profile?.firstName} ${c.profile?.lastName} <${c.email ?? c.username ?? '—'}> ${c.status} · sessions she can use: ${credits}`);
+  if (covering) console.log(`  from package "${covering.purchase.nameSnapshot}" (${covering.purchase.status}), valid on that date: ${covering.remaining} → ${covering.remaining - session.classType.creditsRequired}`);
+  if (over && credits < session.classType.creditsRequired && !covering) throw new Error('No package of hers covered that date. Nothing changed.');
   console.log(`  class:  ${session.classType.name} ${formatStudio(session.startsAt, 'EEE d LLL HH:mm')}–${formatStudio(session.endsAt, 'HH:mm')} · ${session._count.bookings}/${session.capacity} booked · instructor ${current}`);
   if (teacher && teacher.userId !== session.instructorId) console.log(`  instructor → ${teacher.name}`);
   if (already) console.log('  she is already booked in this class: nothing to do');
@@ -85,7 +97,7 @@ async function main() {
     const booking = await tx.classBooking.create({
       data: { sessionId: session.id, userId: c.id, status: 'BOOKED', source: 'ADMIN', creditsUsed: session.classType.creditsRequired, idempotencyKey: `desk:${c.id}:${session.id}`, bookedAt: new Date() },
     });
-    const { walletId } = await spendCredits(tx, { userId: c.id, credits: session.classType.creditsRequired, at: session.startsAt, bookingId: booking.id, actorId: admin.id });
+    const { walletId } = await spendCredits(tx, { userId: c.id, credits: session.classType.creditsRequired, at: session.startsAt, bookingId: booking.id, actorId: admin.id, walletId: covering?.id });
     await tx.classBooking.update({ where: { id: booking.id }, data: { walletId } });
     await tx.classAttendance.create({ data: { bookingId: booking.id, status: 'PRESENT', markedById: admin.id } });
     await audit(tx, admin.id, 'booking.create_for_client', 'class_booking', booking.id, { userId: c.id, sessionId: session.id, pay: 'credits', after: true });
