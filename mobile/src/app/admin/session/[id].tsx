@@ -6,7 +6,7 @@ import { Alert } from '@/lib/alert';
 import { ClientPicker } from '@/components/ClientPicker';
 import { PayDialog, type PayTarget } from '@/components/PayDialog';
 import { z } from 'zod';
-import { Badge, Button, Card, Chip, ErrorState, Field, Gap, Header, KeyValue, PhoneField, Row, Screen, Section, Segmented, SkeletonList, Text } from '@/components/ui';
+import { Badge, Button, Card, Chip, ErrorState, Field, Gap, Header, KeyValue, PhoneField, Row, Screen, Section, Segmented, SkeletonList, Text, ToggleRow } from '@/components/ui';
 import { api, newIdempotencyKey } from '@/lib/api';
 import { checkPhone } from '@/lib/phone';
 import { lek, longDate, time } from '@/lib/format';
@@ -129,6 +129,16 @@ export default function AdminSessionScreen() {
           <KeyValue icon="clock" text={`${time(s.startsAt)} – ${time(s.endsAt)}`} />
           <KeyValue icon="user" text={s.instructor?.name ?? '—'} />
           <KeyValue icon="users" text={`${s.booked}/${s.capacity} · ${t('available')} ${s.available}`} />
+          {s.status === 'SCHEDULED' ? (
+            // Clients see it as full and cannot book; the desk can still add people.
+            <ToggleRow
+              label={t('showAsFull')}
+              hint={t('showAsFullHint')}
+              value={!!s.shownFull}
+              disabled={run.isPending}
+              onChange={(v) => run.mutate(() => api('PATCH', `/admin/sessions/${id}`, { body: { shownFull: v } }))}
+            />
+          ) : null}
           {s.status === 'CANCELLED' ? <Badge label={`${t('CANCELLED')}${s.cancelReason ? ` · ${s.cancelReason}` : ''}`} tone="danger" /> : null}
 
           {s.status === 'SCHEDULED' ? (

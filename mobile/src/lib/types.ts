@@ -18,6 +18,8 @@ export interface SessionDto {
   myWaitlist: { id: string; status: 'WAITING' | 'OFFERED'; offerExpiresAt: string | null; position: number | null } | null;
   /** When online booking for this class closes (the studio's cutoff). Older API: absent. */
   closesAt?: string;
+  /** Admin only: clients see this class as full and cannot book it. */
+  shownFull?: boolean;
 }
 
 export interface SessionDetail extends SessionDto {

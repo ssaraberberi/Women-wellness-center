@@ -250,6 +250,8 @@ model ClassSession {
   cancelReason String?       @map("cancel_reason")
   // Edited by hand: the template generator leaves it alone from then on.
   detached     Boolean       @default(false)
+  // "Show as full": clients see the class as full and cannot book or be offered a place; the desk still can.
+  shownFull    Boolean       @default(false) @map("shown_full")
   room         String?
   createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)

@@ -41,7 +41,7 @@ async function assertOpenForGuests(sessionId: string) {
   if (s.startsAt <= addMinutes(new Date(), settings.bookingCutoffMin)) throw E.conflict('CLASS_STARTED', 'This class has already started');
   // A hint only: the booking transaction counts again under the lock.
   const { taken } = await takenPlaces(prisma, sessionId);
-  if (taken >= s.capacity) throw E.conflict('CLASS_FULL', 'This class is full');
+  if (taken >= s.capacity || s.shownFull) throw E.conflict('CLASS_FULL', 'This class is full');
   await singleClassProduct(prisma);
   return s;
 }

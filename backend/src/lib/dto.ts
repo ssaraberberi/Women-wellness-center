@@ -18,7 +18,8 @@ type SessionRow = Prisma.ClassSessionGetPayload<{ include: typeof sessionInclude
  * booking transaction counts them (bookings + held waiting-list offers), and
  * this caller's own booking / waiting-list entry.
  */
-export async function sessionsForUser(sessions: SessionRow[], userId?: string) {
+/** `admin`: the desk's view — real places, and whether the class is shown as full to clients. */
+export async function sessionsForUser(sessions: SessionRow[], userId?: string, opts: { admin?: boolean } = {}) {
   const ids = sessions.map((s) => s.id);
   const [settings, held, mine, myWait, waitingCounts] = await Promise.all([
     getSettings(),
@@ -48,7 +49,9 @@ export async function sessionsForUser(sessions: SessionRow[], userId?: string) {
         status: s.status,
         capacity: s.capacity,
         booked: s._count.bookings,
-        available: Math.max(s.capacity - taken, 0),
+        // Shown as full: to clients there is no place, whatever the count says.
+        available: s.shownFull && !opts.admin ? 0 : Math.max(s.capacity - taken, 0),
+        ...(opts.admin ? { shownFull: s.shownFull } : {}),
         waitlistCount: waitingBy.get(s.id) ?? 0,
         room: s.room,
         classType: {

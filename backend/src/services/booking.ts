@@ -84,7 +84,8 @@ export async function bookClass(
         where: { sessionId, userId, status: 'OFFERED', offerExpiresAt: { gt: new Date() } },
       });
       const { taken } = await takenPlaces(tx, sessionId, offer ? userId : undefined);
-      if (taken >= session.capacity) {
+      // Shown as full: only the desk can still add someone.
+      if (taken >= session.capacity || (session.shownFull && opts.actor.role !== 'ADMIN')) {
         throw E.conflict('CLASS_FULL', 'This class is full', { waitlist: settings.waitlistEnabled });
       }
 
@@ -193,7 +194,7 @@ export async function bookDuo(userId: string, sessionId: string, opts: { actor: 
         throw E.conflict('ALREADY_BOOKED', 'One of you already has a place in this class');
       }
       const { taken } = await takenPlaces(tx, sessionId);
-      if (taken + 2 > session.capacity) throw E.conflict('CLASS_FULL', 'There are not two places left in this class', { waitlist: false });
+      if (taken + 2 > session.capacity || (session.shownFull && opts.actor.role !== 'ADMIN')) throw E.conflict('CLASS_FULL', 'There are not two places left in this class', { waitlist: false });
 
       const pairId = randomUUID();
       const made = [];
@@ -405,7 +406,8 @@ export async function joinWaitlist(userId: string, sessionId: string) {
         throw E.conflict('ALREADY_BOOKED', 'You already have a place in this class');
       }
       const { taken } = await takenPlaces(tx, sessionId);
-      if (taken < session.capacity) throw E.conflict('PLACES_AVAILABLE', 'There are places available — book directly');
+      // A class shown as full is full to her, so she may wait for it.
+      if (taken < session.capacity && !session.shownFull) throw E.conflict('PLACES_AVAILABLE', 'There are places available — book directly');
       if ((await usableCredits(tx, userId, session.startsAt)) < session.classType.creditsRequired) {
         throw E.conflict('INSUFFICIENT_CREDITS', 'You need credits to join the waiting list');
       }
@@ -450,6 +452,8 @@ export async function offerFreedPlaces(tx: Tx, sessionId: string, settings: Stud
   if (!settings.waitlistEnabled) return;
   const session = await tx.classSession.findUniqueOrThrow({ where: { id: sessionId }, include: { classType: true } });
   if (session.status !== 'SCHEDULED') return;
+  // Shown as full: no place is offered until the desk switches it off.
+  if (session.shownFull) return;
   const now = new Date();
   const lastMoment = addMinutes(session.startsAt, -settings.bookingCutoffMin);
   if (lastMoment <= now) return;

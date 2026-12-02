@@ -66,7 +66,7 @@ export async function adminOpsRoutes(app: FastifyInstance) {
           },
         }),
       ]);
-      const sessions = await sessionsForUser(sessionsToday);
+      const sessions = await sessionsForUser(sessionsToday, undefined, { admin: true });
       const refunds = await prisma.refund.aggregate({ where: { createdAt: { gte: from, lt: to } }, _sum: { amount: true } });
       return {
         period: { from, to, kind: query.period },
@@ -217,14 +217,14 @@ export async function adminOpsRoutes(app: FastifyInstance) {
         include: sessionInclude,
         orderBy: { startsAt: 'asc' },
       });
-      return sessionsForUser(rows);
+      return sessionsForUser(rows, undefined, { admin: true });
     },
   );
 
   route(app, { method: 'GET', url: '/admin/sessions/:id', access: [...ADMIN], summary: 'A class with its participants and waiting list', tags: ['admin'], params: zIdParams }, async ({ params }) => {
     const row = await prisma.classSession.findUnique({ where: { id: params.id }, include: sessionInclude });
     if (!row) throw E.notFound('Class');
-    const [dto] = await sessionsForUser([row]);
+    const [dto] = await sessionsForUser([row], undefined, { admin: true });
     const [bookings, waitlist] = await Promise.all([
       prisma.classBooking.findMany({ where: { sessionId: row.id }, include: { user: { include: { profile: true } }, attendance: true, order: { include: { payments: { where: { status: 'COMPLETED' } } } } }, orderBy: { bookedAt: 'asc' } }),
       prisma.classWaitlist.findMany({ where: { sessionId: row.id, status: { in: ['WAITING', 'OFFERED'] } }, include: { user: { include: { profile: true } } }, orderBy: { createdAt: 'asc' } }),
@@ -290,7 +290,7 @@ export async function adminOpsRoutes(app: FastifyInstance) {
       summary: 'Edit one date of a class: time, capacity, instructor. Participants are told.',
       tags: ['admin'],
       params: zIdParams,
-      body: z.object({ date: zDate.optional(), startTime: zTime.optional(), durationMin: z.number().int().min(10).max(240).optional(), capacity: z.number().int().min(0).max(100).optional(), instructorId: z.uuid().nullish(), room: z.string().max(40).nullish() }),
+      body: z.object({ date: zDate.optional(), startTime: zTime.optional(), durationMin: z.number().int().min(10).max(240).optional(), capacity: z.number().int().min(0).max(100).optional(), instructorId: z.uuid().nullish(), room: z.string().max(40).nullish(), shownFull: z.boolean().optional() }),
     },
     async ({ params, body, user }) => {
       await assertInstructor(body.instructorId);
@@ -301,7 +301,7 @@ export async function adminOpsRoutes(app: FastifyInstance) {
         // A class that already happened keeps its time and size; only who taught it
         // (and the room) can still be put right, e.g. for the instructor's pay.
         const over = s.status === 'COMPLETED' || s.endsAt <= new Date();
-        if (over && (body.date !== undefined || body.startTime !== undefined || body.durationMin !== undefined || body.capacity !== undefined)) {
+        if (over && (body.date !== undefined || body.startTime !== undefined || body.durationMin !== undefined || body.capacity !== undefined || body.shownFull !== undefined)) {
           throw E.conflict('CLASS_OVER', 'This class has already taken place: only its instructor can be changed');
         }
         const current = DateTime.fromJSDate(s.startsAt).setZone(TZ);
@@ -313,7 +313,7 @@ export async function adminOpsRoutes(app: FastifyInstance) {
           where: { id: s.id },
           data: over
             ? { instructorId: body.instructorId === undefined ? undefined : body.instructorId, room: body.room === undefined ? undefined : body.room, detached: true }
-            : { startsAt, endsAt: addMinutes(startsAt, duration), capacity: body.capacity, instructorId: body.instructorId === undefined ? undefined : body.instructorId, room: body.room === undefined ? undefined : body.room, detached: true },
+            : { startsAt, endsAt: addMinutes(startsAt, duration), capacity: body.capacity, instructorId: body.instructorId === undefined ? undefined : body.instructorId, room: body.room === undefined ? undefined : body.room, shownFull: body.shownFull, detached: true },
         });
         const moved = +startsAt !== +s.startsAt;
         if (moved) {
@@ -330,7 +330,8 @@ export async function adminOpsRoutes(app: FastifyInstance) {
         if (!over && s.instructorId && (moved || (body.instructorId !== undefined && body.instructorId !== s.instructorId))) {
           await notify(tx, { userId: s.instructorId, type: 'STAFF_SCHEDULE_CHANGED', dedupeKey: `changed:${s.id}:${+startsAt}:${body.instructorId ?? 'same'}`, params: { className: s.classType.name, when: whenText(startsAt) } });
         }
-        if (body.capacity !== undefined && body.capacity > s.capacity) await offerFreedPlaces(tx, s.id, settings);
+        // More room, or no longer shown as full: the waiting list gets its offers.
+        if ((body.capacity !== undefined && body.capacity > s.capacity) || (body.shownFull === false && s.shownFull)) await offerFreedPlaces(tx, s.id, settings);
         await audit(tx, user.id, 'session.update', 'class_session', s.id, body);
         return updated;
       });

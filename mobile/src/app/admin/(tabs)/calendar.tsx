@@ -80,7 +80,7 @@ export default function AdminCalendar() {
             <View key={s.id}>
               <ClassRow s={{ ...s, myBookingId: null, myWaitlist: null }} onPress={() => router.push({ pathname: '/admin/session/[id]', params: { id: s.id } })} />
               <Text variant="caption" style={{ marginTop: -4, marginBottom: space.sm, marginLeft: space.lg }}>
-                {s.booked}/{s.capacity}{s.waitlistCount ? ` · ${t('waitlist')} ${s.waitlistCount}` : ''}
+                {s.booked}/{s.capacity}{s.waitlistCount ? ` · ${t('waitlist')} ${s.waitlistCount}` : ''}{s.shownFull ? ` · ${t('shownFullShort')}` : ''}
               </Text>
             </View>
           ))
