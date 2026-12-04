@@ -8,20 +8,31 @@
       "developmentClient": true,
       "distribution": "internal",
       "environment": "development",
-      "env": { "EXPO_PUBLIC_API_URL": "https://api-development-7dd9.up.railway.app" }
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://api-development-7dd9.up.railway.app"
+      },
+      "channel": "development"
     },
     "preview": {
       "distribution": "internal",
       "environment": "preview",
-      "android": { "buildType": "apk" },
-      "env": { "EXPO_PUBLIC_API_URL": "https://api-development-7dd9.up.railway.app" }
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://api-development-7dd9.up.railway.app"
+      },
+      "channel": "preview"
     },
     "production": {
       "distribution": "store",
       "credentialsSource": "remote",
       "autoIncrement": true,
       "environment": "production",
-      "env": { "EXPO_PUBLIC_API_URL": "https://api-prod-production-19a0.up.railway.app" }
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://api-prod-production-19a0.up.railway.app"
+      },
+      "channel": "production"
     }
   },
   "submit": {

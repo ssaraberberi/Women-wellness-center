@@ -30,6 +30,8 @@
       },
       "permissions": [
         "android.permission.READ_CALENDAR",
+        "android.permission.WRITE_CALENDAR",
+        "android.permission.READ_CALENDAR",
         "android.permission.WRITE_CALENDAR"
       ],
       "predictiveBackGestureEnabled": false
@@ -67,7 +69,10 @@
         }
       ],
       "expo-font",
-      "expo-apple-authentication"
+      "expo-apple-authentication",
+      "expo-image",
+      "expo-status-bar",
+      "expo-web-browser"
     ],
     "experiments": {
       "baseUrl": "/app",
@@ -83,6 +88,12 @@
           "web": true
         }
       }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/85e80d17-bf90-4ad0-b002-17b6e663e795"
     }
   }
 }
