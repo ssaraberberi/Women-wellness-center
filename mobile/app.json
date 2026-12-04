@@ -12,7 +12,6 @@
     "ios": {
       "bundleIdentifier": "com.duapilatesandspa.app",
       "supportsTablet": true,
-      "usesAppleSignIn": true,
       "infoPlist": {
         "NSCalendarsUsageDescription": "DUA adds your booked classes and SPA appointments to your calendar when you ask it to.",
         "NSCalendarsFullAccessUsageDescription": "DUA adds your booked classes and SPA appointments to your calendar when you ask it to.",
@@ -69,7 +68,6 @@
         }
       ],
       "expo-font",
-      "expo-apple-authentication",
       "expo-image",
       "expo-status-bar",
       "expo-web-browser"

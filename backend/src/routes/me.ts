@@ -8,6 +8,7 @@ import { E } from '../lib/errors.js';
 import { zPassword } from '../lib/password.js';
 import { zPhone } from '../lib/phone.js';
 import { changePassword } from '../services/auth.js';
+import { cancelBooking } from '../services/booking.js';
 
 export async function meRoutes(app: FastifyInstance) {
   route(app, { method: 'GET', url: '/me', access: 'user', summary: 'The signed-in user', tags: ['me'] }, async ({ user }) => {
@@ -158,16 +159,31 @@ export async function meRoutes(app: FastifyInstance) {
       method: 'POST',
       url: '/me/deletion-request',
       access: 'user',
-      summary: 'Ask for the account to be deleted. Signs out everywhere; the studio completes it (records of payments are kept as the law requires).',
+      summary: 'Delete my account now: upcoming classes are cancelled, personal data is removed, signed out everywhere. Records of payments are kept as the law requires.',
       tags: ['me'],
       body: z.object({ reason: z.string().max(500).optional() }),
     },
     async ({ user, body, req }) => {
       if (user.role !== 'CLIENT') throw E.forbidden('Staff accounts are removed by an administrator');
-      await prisma.user.update({ where: { id: user.id }, data: { status: 'DELETION_REQUESTED' } });
-      await prisma.pushToken.deleteMany({ where: { userId: user.id } });
+      // Done in the app, at once (App Store 5.1.1(v)), the way the desk deletes a client:
+      // her upcoming classes are cancelled (places freed, staff told), then she is anonymised.
+      const upcoming = await prisma.classBooking.findMany({ where: { userId: user.id, status: 'BOOKED', session: { startsAt: { gt: new Date() } } }, select: { id: true } });
+      for (const b of upcoming) {
+        try {
+          await cancelBooking(b.id, { id: user.id, role: 'CLIENT' });
+        } catch {
+          // A class that has just started stays as it is.
+        }
+      }
+      await prisma.$transaction(async (tx) => {
+        await tx.classWaitlist.deleteMany({ where: { userId: user.id, status: { in: ['WAITING', 'OFFERED'] } } });
+        await tx.user.update({ where: { id: user.id }, data: { status: 'DELETED', email: `deleted-${user.id}@deleted.invalid`, username: null, passwordHash: null } });
+        await tx.userProfile.update({ where: { userId: user.id }, data: { firstName: 'Deleted', lastName: 'client', phone: null, avatarUrl: null } });
+        await tx.clientNote.deleteMany({ where: { clientId: user.id } });
+        await tx.pushToken.deleteMany({ where: { userId: user.id } });
+      });
       await revokeAllSessions(user.id);
-      await audit(prisma, user.id, 'account.deletion_requested', 'user', user.id, { reason: body.reason ?? null }, req.ip);
+      await audit(prisma, user.id, 'account.deleted_by_client', 'user', user.id, { reason: body.reason ?? null, cancelled: upcoming.length }, req.ip);
       return { ok: true };
     },
   );

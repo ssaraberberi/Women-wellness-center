@@ -1,7 +1,6 @@
-import * as AppleAuthentication from 'expo-apple-authentication';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, View } from 'react-native';
 import { z } from 'zod';
 import { Button, Field, Gap, Header, Notice, PrivacyNotice, Screen, Text } from '@/components/ui';
@@ -23,7 +22,7 @@ export default function SignIn() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState<'password' | 'code' | 'apple' | null>(null);
+  const [busy, setBusy] = useState<'password' | 'code' | null>(null);
 
   const cleanEmail = () => {
     const value = email.trim().toLowerCase();
@@ -68,33 +67,9 @@ export default function SignIn() {
     }
   };
 
-  // Sign in with Apple — iPhone only. New people still add their phone on the next screen.
-  const [appleOk, setAppleOk] = useState(false);
-  useEffect(() => {
-    if (Platform.OS === 'ios') void AppleAuthentication.isAvailableAsync().then(setAppleOk).catch(() => setAppleOk(false));
-  }, []);
-  const withApple = async () => {
-    setError(null);
-    try {
-      const cred = await AppleAuthentication.signInAsync({
-        requestedScopes: [AppleAuthentication.AppleAuthenticationScope.FULL_NAME, AppleAuthentication.AppleAuthenticationScope.EMAIL],
-      });
-      if (!cred.identityToken) throw new Error('no token');
-      setBusy('apple');
-      const res = await api<any>('POST', '/auth/apple', { body: { identityToken: cred.identityToken }, auth: false });
-      if (res.status === 'needs_profile') {
-        // Apple shares the name only the first time; pass it on to prefill.
-        router.push({ pathname: '/register', params: { token: res.registrationToken, apple: '1', firstName: cred.fullName?.givenName ?? '', lastName: cred.fullName?.familyName ?? '' } });
-      } else {
-        await completeSignIn(res);
-        router.replace('/');
-      }
-    } catch (e) {
-      if ((e as { code?: string }).code !== 'ERR_REQUEST_CANCELED') setError(errorText(e, lang));
-    } finally {
-      setBusy(null);
-    }
-  };
+  // Sign in with Apple is off for now (lib/features.ts APPLE_SIGN_IN): the App Store
+  // profile does not carry the capability. To bring it back, restore it from git
+  // (this screen, app.json and the expo-apple-authentication package).
 
   return (
     <Screen edges={['top', 'bottom']}>
@@ -140,18 +115,6 @@ export default function SignIn() {
         <Button title={t('signIn')} onPress={signIn} loading={busy === 'password'} />
         <Gap h={space.sm} />
         <Button variant="secondary" icon="mail" title={t('signInWithCode')} onPress={sendCode} loading={busy === 'code'} />
-        {appleOk ? (
-          <>
-            <Gap h={space.sm} />
-            <AppleAuthentication.AppleAuthenticationButton
-              buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
-              buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
-              cornerRadius={27}
-              style={{ width: '100%', height: 54, opacity: busy === 'apple' ? 0.6 : 1 }}
-              onPress={() => void (busy ? undefined : withApple())}
-            />
-          </>
-        ) : null}
 
         <Gap h={space.xxl} />
         <Text variant="small" center>{t('noAccount')}</Text>
