@@ -69,6 +69,10 @@ export default function AdminStaffMember() {
   const [hours, setHours] = useState<Hour[]>([]);
   const [day, setDay] = useState(1);
   const [range, setRange] = useState({ start: '10:00', end: '18:00', bs: '', be: '' });
+  // The hours she can work: the instructor grid offers her only in these.
+  const [avail, setAvail] = useState<{ weekday: number; startTime: string; endTime: string }[]>([]);
+  const [aDay, setADay] = useState(1);
+  const [aRange, setARange] = useState({ start: '16:00', end: '21:00' });
 
   const [seeded, setSeeded] = useState<Detail | undefined>(undefined);
   if (s?.staff && seeded !== s) {
@@ -80,6 +84,7 @@ export default function AdminStaffMember() {
       bio: s.staff.bio ?? '',
     });
     setQuals(s.staff.qualifications.map((x) => x.treatmentId));
+    setAvail(s.staff.staffAvailability.map(({ weekday, startTime, endTime }) => ({ weekday, startTime, endTime })));
     setHours(s.staff.therapistAvailability.map(({ weekday, startTime, endTime, breakStart, breakEnd }) => ({ weekday, startTime, endTime, breakStart, breakEnd })));
   }
 
@@ -182,11 +187,45 @@ export default function AdminStaffMember() {
         </>
       ) : null}
 
-      {s.staff?.staffAvailability.length ? (
-        <Section title={t('AVAILABILITY_CHANGE')}>
-          {s.staff.staffAvailability.map((a, i) => (
-            <Text key={i} variant="body">{d[a.weekday - 1]} {a.startTime}–{a.endTime}</Text>
-          ))}
+      {s.staff?.isInstructor ? (
+        <Section title={t('availability')}>
+          <Text variant="caption">{t('availabilityHint')}</Text>
+          <Gap h={space.sm} />
+          {[...avail]
+            .map((a, i) => ({ a, i }))
+            .sort((x, y) => x.a.weekday - y.a.weekday || x.a.startTime.localeCompare(y.a.startTime))
+            .map(({ a, i }) => (
+              <Row key={i} style={{ paddingVertical: 6 }}>
+                <Text variant="bodyMedium" style={{ flex: 1 }}>{d[a.weekday - 1]} {a.startTime}–{a.endTime}</Text>
+                <Pressable onPress={() => setAvail(avail.filter((_, j) => j !== i))} hitSlop={10} accessibilityLabel={t('remove')}>
+                  <Feather name="x" size={18} color={colors.danger} />
+                </Pressable>
+              </Row>
+            ))}
+          {!avail.length ? <Text variant="small">{t('noAvailability')}</Text> : null}
+          <Card style={{ marginTop: space.sm }}>
+            <Row style={{ flexWrap: 'wrap' }}>
+              {d.map((n, i) => <Chip key={n} label={n} active={aDay === i + 1} onPress={() => setADay(i + 1)} />)}
+            </Row>
+            <Gap h={space.sm} />
+            <Row>
+              <Field value={aRange.start} onChangeText={(v) => setARange({ ...aRange, start: v })} placeholder="07:00" style={{ width: 90 }} />
+              <Text variant="body">–</Text>
+              <Field value={aRange.end} onChangeText={(v) => setARange({ ...aRange, end: v })} placeholder="21:00" style={{ width: 90 }} />
+            </Row>
+            <Button
+              small
+              variant="secondary"
+              icon="plus"
+              title={t('addSlot')}
+              onPress={() => {
+                if (!hhmm.test(aRange.start) || !hhmm.test(aRange.end) || aRange.end <= aRange.start) return Alert.alert('DUA', t('timeRangeInvalid'));
+                setAvail([...avail, { weekday: aDay, startTime: aRange.start, endTime: aRange.end }]);
+              }}
+            />
+          </Card>
+          <Gap h={space.sm} />
+          <Button variant="secondary" title={t('save')} loading={run.isPending} onPress={() => run.mutate(() => api('PUT', `/admin/staff/${id}/availability`, { body: { slots: avail } }).then(() => q.refetch()))} />
         </Section>
       ) : null}
 

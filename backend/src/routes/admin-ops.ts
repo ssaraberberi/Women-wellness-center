@@ -218,17 +218,18 @@ export async function adminOpsRoutes(app: FastifyInstance) {
     const [templates, grid, staff] = await Promise.all([
       prisma.classScheduleTemplate.findMany({ where: { active: true }, include: { classType: true }, orderBy: [{ startTime: 'asc' }, { weekday: 'asc' }] }),
       gridAssignments(),
-      prisma.staffProfile.findMany({ where: { isInstructor: true, active: true, user: { status: 'ACTIVE' } }, include: { user: { include: { profile: true } } } }),
+      prisma.staffProfile.findMany({ where: { isInstructor: true, active: true, user: { status: 'ACTIVE' } }, include: { user: { include: { profile: true } }, staffAvailability: true } }),
     ]);
     const today = studioDate(new Date());
     const live = templates.filter((t) => !t.validUntil || fromDbDate(t.validUntil) >= today);
-    const slots = new Map<string, { weekday: number; startTime: string; className: string; weeks: (string | null)[] }>();
+    const slots = new Map<string, { weekday: number; startTime: string; durationMin: number; className: string; weeks: (string | null)[] }>();
     for (const t of live) {
       const k = `${t.weekday}|${t.startTime}`;
       if (slots.has(k)) continue;
       slots.set(k, {
         weekday: t.weekday,
         startTime: t.startTime,
+        durationMin: t.durationMin,
         className: t.classType.name,
         weeks: [1, 2, 3, 4].map((w) => {
           const g = grid.get(gridKey(t.weekday, t.startTime, w));
@@ -240,7 +241,8 @@ export async function adminOpsRoutes(app: FastifyInstance) {
     return {
       slots: [...slots.values()],
       validUntil: until,
-      instructors: staff.map((s) => ({ id: s.userId, name: personName(s.user.profile) })).sort((a, b) => a.name.localeCompare(b.name)),
+      // Each instructor's availability, so the grid offers her only in hours she can work.
+      instructors: staff.map((s) => ({ id: s.userId, name: personName(s.user.profile), availability: s.staffAvailability.map((a) => ({ weekday: a.weekday, startTime: a.startTime, endTime: a.endTime })) })).sort((a, b) => a.name.localeCompare(b.name)),
     };
   });
   route(

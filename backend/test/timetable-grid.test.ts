@@ -29,7 +29,7 @@ describe('instructor grid', () => {
     await app.inject({ method: 'POST', url: '/admin/templates/generate', headers: admin.auth });
 
     const g = await app.inject({ method: 'GET', url: '/admin/timetable-grid', headers: admin.auth });
-    expect(g.json().slots).toEqual([{ weekday: 1, startTime: '18:00', className: 'Reformer', weeks: [almira.id, almira.id, almira.id, almira.id] }]);
+    expect(g.json().slots).toEqual([{ weekday: 1, startTime: '18:00', durationMin: 50, className: 'Reformer', weeks: [almira.id, almira.id, almira.id, almira.id] }]);
 
     // Neda takes the second week of every month.
     const cells = [1, 2, 3, 4].map((week) => ({ weekday: 1, startTime: '18:00', week, instructorId: week === 2 ? neda.id : almira.id }));
@@ -48,6 +48,18 @@ describe('instructor grid', () => {
     const again = await app.inject({ method: 'GET', url: '/admin/timetable-grid', headers: admin.auth });
     expect(again.json().slots[0].weeks).toEqual([almira.id, neda.id, almira.id, almira.id]);
     expect(again.json().validUntil).toBe(DateTime.now().setZone(TZ).plus({ months: 3 }).toISODate());
+  });
+
+  it('lets the admin set an instructor\'s availability, and the grid returns it', async () => {
+    const app = await getApp();
+    const admin = await makeUser('ADMIN');
+    const almira = await makeUser('STAFF', { instructor: true });
+    const slots = [{ weekday: 1, startTime: '07:00', endTime: '09:00' }, { weekday: 1, startTime: '16:00', endTime: '21:00' }];
+    expect((await app.inject({ method: 'PUT', url: `/admin/staff/${almira.id}/availability`, headers: admin.auth, payload: { slots } })).statusCode).toBe(200);
+    expect((await app.inject({ method: 'PUT', url: `/admin/staff/${almira.id}/availability`, headers: admin.auth, payload: { slots: [{ weekday: 1, startTime: '10:00', endTime: '09:00' }] } })).statusCode).toBe(400);
+    const g = await app.inject({ method: 'GET', url: '/admin/timetable-grid', headers: admin.auth });
+    expect(g.json().instructors.find((i: { id: string }) => i.id === almira.id).availability).toEqual(expect.arrayContaining(slots));
+    expect((await app.inject({ method: 'PUT', url: `/admin/staff/${almira.id}/availability`, headers: almira.auth, payload: { slots } })).statusCode).toBe(403);
   });
 
   it('is for admins only', async () => {

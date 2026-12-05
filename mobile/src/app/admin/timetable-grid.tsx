@@ -9,9 +9,9 @@ import { errorText, useT } from '@/lib/i18n';
 import { colors, radius, space } from '@/theme';
 
 interface Grid {
-  slots: { weekday: number; startTime: string; className: string; weeks: (string | null)[] }[];
+  slots: { weekday: number; startTime: string; durationMin: number; className: string; weeks: (string | null)[] }[];
   validUntil: string | null;
-  instructors: { id: string; name: string }[];
+  instructors: { id: string; name: string; availability: { weekday: number; startTime: string; endTime: string }[] }[];
 }
 type Mode = 'all' | '1' | '2' | '3' | '4';
 type Cells = Record<string, (string | null)[]>; // "weekday|HH:mm" → instructor per week 1–4
@@ -20,6 +20,11 @@ const DAYS = { sq: ['Hën', 'Mar', 'Mër', 'Enj', 'Pre', 'Sht', 'Die'], en: ['Mo
 // One soft tone per instructor, so the grid reads at a glance.
 const TONES = ['#F3E6E4', '#E6EFE7', '#F6EBD6', '#E4E9F3', '#EFE4F3', '#E3F1F0', '#F3EDE4', '#ECE3D8'];
 const TIME_W = 58;
+
+const plus = (hhmm: string, min: number) => {
+  const m = Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5)) + min;
+  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+};
 const CELL_W = 74;
 const CELL_H = 46;
 
@@ -36,6 +41,7 @@ export default function TimetableGrid() {
   const [cells, setCells] = useState<Cells>({});
   const [dirty, setDirty] = useState(false);
   const [picking, setPicking] = useState<string | null>(null);
+  const [showAll, setShowAll] = useState(false);
   const [seeded, setSeeded] = useState<Grid | undefined>(undefined);
   if (q.data && seeded !== q.data) {
     setSeeded(q.data);
@@ -48,6 +54,15 @@ export default function TimetableGrid() {
     if (!id) return colors.surface;
     const i = (q.data?.instructors ?? []).findIndex((x) => x.id === id);
     return TONES[(i < 0 ? 0 : i) % TONES.length];
+  };
+  const slotOf = useMemo(() => new Map((q.data?.slots ?? []).map((x) => [`${x.weekday}|${x.startTime}`, x])), [q.data]);
+  // She is offered in a cell only if one of her availability ranges covers the whole class.
+  const canTeach = (id: string, key: string) => {
+    const slot = slotOf.get(key);
+    const who = q.data?.instructors.find((i) => i.id === id);
+    if (!slot || !who) return false;
+    const end = plus(slot.startTime, slot.durationMin);
+    return who.availability.some((a) => a.weekday === slot.weekday && a.startTime <= slot.startTime && a.endTime >= end);
   };
   const firstName = (id: string | null) => (id ? (names.get(id) ?? '?').split(' ')[0] : '—');
   const times = useMemo(() => [...new Set((q.data?.slots ?? []).map((s) => s.startTime))].sort(), [q.data]);
@@ -97,7 +112,10 @@ export default function TimetableGrid() {
         key={k}
         accessibilityRole="button"
         accessibilityLabel={`${DAYS[lang][weekday - 1]} ${time}`}
-        onPress={() => setPicking(k)}
+        onPress={() => {
+          setShowAll(false);
+          setPicking(k);
+        }}
         style={({ pressed }) => ({
           width: CELL_W,
           height: CELL_H,
@@ -112,6 +130,10 @@ export default function TimetableGrid() {
           opacity: pressed ? 0.7 : 1,
         })}
       >
+        {shown.some((w) => w && !canTeach(w, k)) ? (
+          // Someone set here outside her availability.
+          <View style={{ position: 'absolute', top: 4, right: 4, width: 7, height: 7, borderRadius: 4, backgroundColor: colors.warning }} />
+        ) : null}
         {same ? (
           <Text variant="small" numberOfLines={1} style={{ color: shown[0] ? colors.ink : colors.muted, fontWeight: '600' }}>{firstName(shown[0])}</Text>
         ) : (
@@ -179,6 +201,8 @@ export default function TimetableGrid() {
           )}
 
           <Gap h={space.lg} />
+          <Text variant="caption">{t('gridDotHint')}</Text>
+          <Gap h={space.sm} />
           <Notice text={t('gridNoNotify')} icon="bell-off" />
           {q.data.validUntil ? (
             <>
@@ -201,10 +225,21 @@ export default function TimetableGrid() {
               </Text>
             ) : null}
             <Gap h={space.md} />
+            {picking ? (
+              <Segmented
+                options={[{ value: 'avail', label: t('availableInstructors') }, { value: 'all', label: t('showAllInstructors') }]}
+                value={showAll ? 'all' : 'avail'}
+                onChange={(v) => setShowAll(v === 'all')}
+              />
+            ) : null}
+            <Gap h={space.sm} />
             <ScrollView>
-              {(q.data?.instructors ?? []).map((i) => (
-                <PickRow key={i.id} label={i.name} color={tone(i.id)} onPress={() => choose(i.id)} />
-              ))}
+              {picking && !showAll && !(q.data?.instructors ?? []).some((i) => canTeach(i.id, picking)) ? <Text variant="small">{t('noneAvailable')}</Text> : null}
+              {(q.data?.instructors ?? [])
+                .filter((i) => picking && (showAll || canTeach(i.id, picking)))
+                .map((i) => (
+                  <PickRow key={i.id} label={i.name} sub={picking && !canTeach(i.id, picking) ? t('notAvailable') : undefined} color={tone(i.id)} onPress={() => choose(i.id)} />
+                ))}
               <PickRow label={t('noInstructor')} color={colors.surface} onPress={() => choose(null)} />
             </ScrollView>
           </Pressable>
@@ -214,11 +249,14 @@ export default function TimetableGrid() {
   );
 }
 
-function PickRow({ label, color, onPress }: { label: string; color: string; onPress: () => void }) {
+function PickRow({ label, sub, color, onPress }: { label: string; sub?: string; color: string; onPress: () => void }) {
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: 12, opacity: pressed ? 0.6 : 1 })}>
       <View style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: color, borderWidth: 1, borderColor: colors.line }} />
-      <Text variant="bodyMedium" style={{ flex: 1 }}>{label}</Text>
+      <View style={{ flex: 1 }}>
+        <Text variant="bodyMedium">{label}</Text>
+        {sub ? <Text variant="caption" style={{ color: colors.warning }}>{sub}</Text> : null}
+      </View>
       <Feather name="chevron-right" size={16} color={colors.muted} />
     </Pressable>
   );

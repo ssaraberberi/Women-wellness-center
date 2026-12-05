@@ -203,6 +203,30 @@ export async function adminPeopleRoutes(app: FastifyInstance) {
 
   route(
     app,
+    {
+      method: 'PUT',
+      url: '/admin/staff/:id/availability',
+      access: [...ADMIN],
+      summary: "Replace an instructor's weekly availability (the hours she can work). The instructor grid offers her only in these hours.",
+      tags: ['admin-staff'],
+      params: zIdParams,
+      body: z.object({ slots: z.array(z.object({ weekday: z.number().int().min(1).max(7), startTime: zTime, endTime: zTime })).max(50) }),
+    },
+    async ({ params, body, user }) => {
+      for (const h of body.slots) if (h.endTime <= h.startTime) throw E.badRequest('VALIDATION', 'Each end time must be after its start');
+      const staff = await prisma.staffProfile.findUnique({ where: { userId: params.id } });
+      if (!staff) throw E.notFound('Team member');
+      await transaction(async (tx) => {
+        await tx.staffAvailability.deleteMany({ where: { staffId: params.id } });
+        await tx.staffAvailability.createMany({ data: body.slots.map((h) => ({ ...h, staffId: params.id })) });
+        await audit(tx, user.id, 'staff.availability', 'user', params.id, body);
+      });
+      return { ok: true };
+    },
+  );
+
+  route(
+    app,
     { method: 'POST', url: '/admin/staff/:id/view-as', access: [...ADMIN], summary: 'A read-only session to see the app as this instructor or therapist sees it', tags: ['admin-staff'], params: zIdParams },
     async ({ params, user, req }) => {
       const target = await prisma.user.findUnique({ where: { id: params.id }, include: { profile: true } });
