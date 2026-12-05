@@ -2,6 +2,7 @@ import Feather from '@expo/vector-icons/Feather';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { time } from '@/lib/format';
 import { useT } from '@/lib/i18n';
+import { instructorTone } from '@/lib/instructor-colors';
 import { slotLabel, useNow, type SlotLabel } from '@/lib/slots';
 import { loc, type SessionDto } from '@/lib/types';
 import { colors, fonts, radius, shadow, space } from '@/theme';
@@ -18,7 +19,7 @@ export function useSlotText() {
  * `client`: the client's view — no head-counts, only "Available", the last places, or when booking closes (lib/slots).
  * `suggested`: a class someone has booked, shown first as "Suggested for you".
  */
-export function ClassRow({ s, onPress, showAvailability = true, now, client, suggested }: { s: SessionDto; onPress: () => void; showAvailability?: boolean; now?: number; client?: boolean; suggested?: boolean }) {
+export function ClassRow({ s, onPress, showAvailability = true, now, client, suggested, instructorBadge }: { s: SessionDto; onPress: () => void; showAvailability?: boolean; now?: number; client?: boolean; suggested?: boolean; instructorBadge?: boolean }) {
   const { t, lang } = useT();
   const slotText = useSlotText();
   const tick = useNow();
@@ -53,9 +54,18 @@ export function ClassRow({ s, onPress, showAvailability = true, now, client, sug
         <Text style={styles.name} numberOfLines={1}>
           {loc(lang, s.classType.name, s.classType.nameEn)}
         </Text>
-        <Text style={styles.sub} numberOfLines={1}>
-          {s.instructor?.name ?? '—'}
-        </Text>
+        {instructorBadge ? (
+          // Admin calendar: the instructor as a coloured badge (lib/instructor-colors); none = the class is off.
+          <View style={[styles.pill, { backgroundColor: instructorTone(s.instructor?.name).bg }]}>
+            <Text style={[styles.pillText, { color: instructorTone(s.instructor?.name).fg }]} numberOfLines={1}>
+              {s.instructor?.name ?? t('noInstructorOff')}
+            </Text>
+          </View>
+        ) : (
+          <Text style={styles.sub} numberOfLines={1}>
+            {s.instructor?.name ?? '—'}
+          </Text>
+        )}
       </View>
       {status}
       <Feather name="chevron-right" size={18} color={colors.muted} />
@@ -71,6 +81,8 @@ const styles = StyleSheet.create({
   dur: { fontFamily: fonts.body, fontSize: 10.5, color: colors.inkSoft },
   name: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
   sub: { fontFamily: fonts.body, fontSize: 13, color: colors.muted, marginTop: 2 },
+  pill: { alignSelf: 'flex-start', marginTop: 5, paddingHorizontal: 10, paddingVertical: 3, borderRadius: radius.pill },
+  pillText: { fontFamily: fonts.semibold, fontSize: 12 },
   places: { fontFamily: fonts.medium, fontSize: 12.5, color: colors.inkSoft },
   urgent: { color: colors.wine, fontFamily: fonts.semibold },
   suggested: { flexWrap: 'wrap', rowGap: 8, borderLeftWidth: 3, borderLeftColor: colors.wine, paddingVertical: 14 },

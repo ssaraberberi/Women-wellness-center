@@ -319,6 +319,7 @@ const dict = {
   notAvailable: ['jashtë orarit të saj', 'outside her hours'],
   noneAvailable: ['Asnjë instruktore nuk ka disponueshmëri në këtë orë.', 'No instructor is available at this time.'],
   gridDotHint: ['Pika në kënd të kutisë: instruktorja është vendosur jashtë disponueshmërisë së saj.', 'Dot in the corner: the instructor is set outside her availability.'],
+  noInstructorOff: ['Pa instruktore · OFF', 'No instructor · OFF'],
   instructorGrid: ['Orari i instruktoreve', 'Instructor grid'],
   fullMonth: ['Gjithë muaji', 'Full month'],
   weekN: ['Java {n}', 'Week {n}'],

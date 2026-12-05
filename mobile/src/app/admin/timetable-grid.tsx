@@ -6,6 +6,7 @@ import { Button, ErrorState, Gap, Header, Notice, Screen, Segmented, SkeletonLis
 import { Alert } from '@/lib/alert';
 import { api } from '@/lib/api';
 import { errorText, useT } from '@/lib/i18n';
+import { instructorTone } from '@/lib/instructor-colors';
 import { colors, radius, space } from '@/theme';
 
 interface Grid {
@@ -17,8 +18,6 @@ type Mode = 'all' | '1' | '2' | '3' | '4';
 type Cells = Record<string, (string | null)[]>; // "weekday|HH:mm" → instructor per week 1–4
 
 const DAYS = { sq: ['Hën', 'Mar', 'Mër', 'Enj', 'Pre', 'Sht', 'Die'], en: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] };
-// One soft tone per instructor, so the grid reads at a glance.
-const TONES = ['#F3E6E4', '#E6EFE7', '#F6EBD6', '#E4E9F3', '#EFE4F3', '#E3F1F0', '#F3EDE4', '#ECE3D8'];
 const TIME_W = 58;
 
 const plus = (hhmm: string, min: number) => {
@@ -50,11 +49,7 @@ export default function TimetableGrid() {
   }
 
   const names = useMemo(() => new Map((q.data?.instructors ?? []).map((i) => [i.id, i.name])), [q.data]);
-  const tone = (id: string | null) => {
-    if (!id) return colors.surface;
-    const i = (q.data?.instructors ?? []).findIndex((x) => x.id === id);
-    return TONES[(i < 0 ? 0 : i) % TONES.length];
-  };
+  const tone = (id: string | null) => (id ? instructorTone(names.get(id)).bg : colors.surface);
   const slotOf = useMemo(() => new Map((q.data?.slots ?? []).map((x) => [`${x.weekday}|${x.startTime}`, x])), [q.data]);
   // She is offered in a cell only if one of her availability ranges covers the whole class.
   const canTeach = (id: string, key: string) => {
@@ -135,7 +130,7 @@ export default function TimetableGrid() {
           <View style={{ position: 'absolute', top: 4, right: 4, width: 7, height: 7, borderRadius: 4, backgroundColor: colors.warning }} />
         ) : null}
         {same ? (
-          <Text variant="small" numberOfLines={1} style={{ color: shown[0] ? colors.ink : colors.muted, fontWeight: '600' }}>{firstName(shown[0])}</Text>
+          <Text variant="small" numberOfLines={1} style={{ color: shown[0] ? instructorTone(names.get(shown[0])).fg : colors.muted, fontWeight: '600' }}>{firstName(shown[0])}</Text>
         ) : (
           // Full month view with different instructors per week: one initial per week.
           <Text variant="caption" numberOfLines={1} style={{ color: colors.ink }}>{weeks.map((w) => (w ? firstName(w)[0] : '–')).join(' · ')}</Text>
