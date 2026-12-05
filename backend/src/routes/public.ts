@@ -36,7 +36,7 @@ export async function publicRoutes(app: FastifyInstance) {
       const from = studioDayRange(query.from).from;
       const to = studioDayRange(query.to ?? query.from).to;
       if (+to - +from > 45 * 86_400_000) throw E.badRequest('VALIDATION', 'At most 45 days at a time');
-      const rows = await prisma.classSession.findMany({ where: { startsAt: { gte: from, lt: to }, status: { not: 'CANCELLED' } }, include: sessionInclude, orderBy: { startsAt: 'asc' } });
+      const rows = await prisma.classSession.findMany({ where: { startsAt: { gte: from, lt: to }, status: { not: 'CANCELLED' }, instructorId: { not: null } }, include: sessionInclude, orderBy: { startsAt: 'asc' } });
       return { singlePrice: await singlePrice(), sessions: (await sessionsForUser(rows)).map(strip) };
     },
   );
@@ -47,7 +47,7 @@ export async function publicRoutes(app: FastifyInstance) {
 
   route(app, { method: 'GET', url: '/public/sessions/:id', access: 'public', summary: 'One class, for the booking page', tags: ['public'], params: zIdParams }, async ({ params }) => {
     const row = await prisma.classSession.findUnique({ where: { id: params.id }, include: sessionInclude });
-    if (!row) throw E.notFound('Class');
+    if (!row || !row.instructorId) throw E.notFound('Class');
     const [s] = await sessionsForUser([row]);
     return { singlePrice: await singlePrice(), session: strip(s) };
   });

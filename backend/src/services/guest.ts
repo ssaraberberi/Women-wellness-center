@@ -38,6 +38,7 @@ async function assertOpenForGuests(sessionId: string) {
   if (!s) throw E.notFound('Class');
   const settings = await getSettings();
   if (s.status !== 'SCHEDULED') throw E.conflict('CLASS_CANCELLED', 'This class is not taking bookings');
+  if (!s.instructorId) throw E.conflict('CLASS_OFF', 'This class has no instructor and is not taking bookings');
   if (s.startsAt <= addMinutes(new Date(), settings.bookingCutoffMin)) throw E.conflict('CLASS_STARTED', 'This class has already started');
   // A hint only: the booking transaction counts again under the lock.
   const { taken } = await takenPlaces(prisma, sessionId);

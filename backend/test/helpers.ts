@@ -50,11 +50,13 @@ export async function makeClientWithCredits(credits: number, days = 30) {
 }
 
 let classType: { id: string } | null = null;
-export async function makeSession(opts: { inHours: number; capacity?: number; instructorId?: string; credits?: number }) {
+/** A class; it gets an instructor of its own unless one is given or `noInstructor` (a class with no instructor is off). */
+export async function makeSession(opts: { inHours: number; capacity?: number; instructorId?: string; credits?: number; noInstructor?: boolean }) {
   classType = await prisma.classType.create({ data: { name: 'Reformer Flow', creditsRequired: opts.credits ?? 1 } });
+  const instructorId = opts.instructorId ?? (opts.noInstructor ? undefined : (await makeUser('STAFF', { instructor: true })).id);
   const startsAt = new Date(Date.now() + opts.inHours * 3600_000);
   return prisma.classSession.create({
-    data: { classTypeId: classType.id, startsAt, endsAt: new Date(+startsAt + 50 * 60_000), capacity: opts.capacity ?? 5, instructorId: opts.instructorId },
+    data: { classTypeId: classType.id, startsAt, endsAt: new Date(+startsAt + 50 * 60_000), capacity: opts.capacity ?? 5, instructorId },
   });
 }
 

@@ -37,6 +37,8 @@ export async function takenPlaces(tx: Tx, sessionId: string, exceptOfferForUser?
 
 async function assertBookable(tx: Tx, session: ClassSession, settings: StudioSettings, actor: Actor) {
   if (session.status !== 'SCHEDULED') throw E.conflict('CLASS_CANCELLED', 'This class is not taking bookings');
+  // A class with no instructor is off: nobody books it, the desk included.
+  if (!session.instructorId) throw E.conflict('CLASS_OFF', 'This class has no instructor and is not taking bookings');
   const now = new Date();
   if (session.startsAt <= addMinutes(now, actor.role === 'ADMIN' ? 0 : settings.bookingCutoffMin)) {
     throw E.conflict('CLASS_STARTED', 'This class has already started');
@@ -451,7 +453,7 @@ export async function acceptWaitlistOffer(userId: string, waitlistId: string, id
 export async function offerFreedPlaces(tx: Tx, sessionId: string, settings: StudioSettings) {
   if (!settings.waitlistEnabled) return;
   const session = await tx.classSession.findUniqueOrThrow({ where: { id: sessionId }, include: { classType: true } });
-  if (session.status !== 'SCHEDULED') return;
+  if (session.status !== 'SCHEDULED' || !session.instructorId) return;
   // Shown as full: no place is offered until the desk switches it off.
   if (session.shownFull) return;
   const now = new Date();

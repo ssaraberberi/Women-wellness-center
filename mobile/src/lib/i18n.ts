@@ -638,6 +638,7 @@ const errors: Record<string, [string, string]> = {
   INSUFFICIENT_CREDITS: ['Nuk ke mjaftueshëm seanca.', 'Not enough sessions.'],
   CLASS_STARTED: ['Rezervimet për këtë klasë janë mbyllur.', 'Booking for this class has closed.'],
   CLASS_CANCELLED: ['Kjo klasë është anuluar.', 'This class was cancelled.'],
+  CLASS_OFF: ['Kjo klasë nuk ka instruktore, ndaj është e mbyllur. Vendos një instruktore që të hapet.', 'This class has no instructor, so it is off. Set an instructor to open it.'],
   CLASS_OVER: ['Klasa ka mbaruar: mund të ndryshohet vetëm instruktorja.', 'The class is over: only its instructor can be changed.'],
   BOOKING_NOT_OPEN: ['Rezervimet për këtë datë nuk janë hapur ende.', 'Booking for this date is not open yet.'],
   STUDIO_CLOSED: ['Studio është e mbyllur atë ditë.', 'The studio is closed that day.'],

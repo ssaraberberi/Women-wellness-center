@@ -62,7 +62,8 @@ export async function clientRoutes(app: FastifyInstance) {
         where: {
           startsAt: { gte: from, lt: to },
           status: { not: 'CANCELLED' },
-          instructorId: query.instructorId,
+          // Classes with no instructor are off: clients never see them.
+          instructorId: query.instructorId ?? { not: null },
           classTypeId: query.classTypeId,
           classType: { format: query.format, difficulty: query.difficulty },
         },
@@ -208,7 +209,7 @@ export async function clientRoutes(app: FastifyInstance) {
       prisma.classBooking.findFirst({ where: { userId: user.id, status: 'BOOKED', session: { startsAt: { gt: now } } }, include: { session: { include: sessionInclude } }, orderBy: { session: { startsAt: 'asc' } } }),
       prisma.spaAppointment.findFirst({ where: { clientId: user.id, status: 'BOOKED', startsAt: { gt: now } }, include: { treatment: true, room: true, therapist: { include: { user: { include: { profile: true } } } } }, orderBy: { startsAt: 'asc' } }),
       prisma.membershipPurchase.findMany({ where: { userId: user.id, status: 'ACTIVE', expiresAt: { gt: now } }, include: { wallet: true, spaEntitlements: { include: { treatment: true } } }, orderBy: { expiresAt: 'asc' } }),
-      prisma.classSession.findMany({ where: { startsAt: { gt: now, lt: addMinutes(now, 3 * 1440) }, status: 'SCHEDULED' }, include: sessionInclude, orderBy: { startsAt: 'asc' }, take: 6 }),
+      prisma.classSession.findMany({ where: { startsAt: { gt: now, lt: addMinutes(now, 3 * 1440) }, status: 'SCHEDULED', instructorId: { not: null } }, include: sessionInclude, orderBy: { startsAt: 'asc' }, take: 6 }),
       prisma.spaTreatment.findMany({ where: { active: true }, orderBy: { price: 'asc' }, take: 6 }),
       prisma.announcement.findMany({ where: { active: true, kind: 'NEWS', startsAt: { lte: now }, OR: [{ endsAt: null }, { endsAt: { gt: now } }] }, orderBy: { startsAt: 'desc' }, take: 3 }),
       prisma.announcement.findMany({ where: { active: true, kind: 'OFFER', startsAt: { lte: now }, OR: [{ endsAt: null }, { endsAt: { gt: now } }] }, orderBy: { startsAt: 'desc' }, take: 3 }),
