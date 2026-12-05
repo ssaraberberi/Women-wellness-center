@@ -77,6 +77,14 @@ describe('who hears about what', () => {
     expect((await inApp(instructor.id)).map((r) => r.type)).toEqual(['INSTRUCTOR_REMINDER_60']);
   });
 
+  it('sends the instructor no reminder for a class nobody booked', async () => {
+    const instructor = await makeUser('STAFF', { instructor: true });
+    await makeSession({ inHours: 50 / 60, instructorId: instructor.id });
+    await makeSession({ inHours: 10 / 60, instructorId: instructor.id });
+    await sendReminders();
+    expect(await inApp(instructor.id)).toEqual([]);
+  });
+
   it('tells the admins when someone signs up', async () => {
     const app = await getApp();
     const admin = await makeUser('ADMIN');

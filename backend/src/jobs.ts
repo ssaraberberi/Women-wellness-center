@@ -61,9 +61,9 @@ export async function sendReminders() {
     });
   }
 
-  // Instructors: 2 hours, 1 hour and 15 minutes before each class they teach.
+  // Instructors: 2 hours, 1 hour and 15 minutes before each class they teach, only when someone has booked it.
   const sessions = await prisma.classSession.findMany({
-    where: { status: 'SCHEDULED', instructorId: { not: null }, startsAt: { gt: now, lte: addMinutes(now, INSTRUCTOR_STEPS[0].min) } },
+    where: { status: 'SCHEDULED', instructorId: { not: null }, bookings: { some: { status: 'BOOKED' } }, startsAt: { gt: now, lte: addMinutes(now, INSTRUCTOR_STEPS[0].min) } },
     include: { classType: true, _count: { select: { bookings: { where: { status: 'BOOKED' } } } } },
     take: 500,
   });
