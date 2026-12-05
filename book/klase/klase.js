@@ -75,7 +75,7 @@ const SQ = {
   /* What the server says, by code */
   'INVALID_CREDENTIALS': 'Email-i ose kodi nuk është i saktë.', 'UNAUTHORIZED': 'Email-i ose kodi nuk është i saktë.',
   'RATE_LIMITED': 'Shumë kërkesa. Provo sërish pas pak.', 'CLASS_FULL': 'Kjo klasë sapo u mbush. Zgjidh një orë tjetër.',
-  'CLASS_STARTED': 'Rezervimet për këtë klasë janë mbyllur.', 'CLASS_CANCELLED': 'Kjo klasë nuk pranon më rezervime.', 'STUDIO_CLOSED': 'Studioja është e mbyllur atë ditë.',
+  'CLASS_STARTED': 'Rezervimet për këtë klasë janë mbyllur.', 'CLASS_CANCELLED': 'Kjo klasë nuk pranon më rezervime.', 'CLASS_OFF': 'Kjo klasë nuk pranon më rezervime.', 'STUDIO_CLOSED': 'Studioja është e mbyllur atë ditë.',
   'ALREADY_BOOKED': 'E ke tashmë një vend në këtë klasë.', 'BOOKING_NOT_OPEN': 'Rezervimet për këtë datë nuk janë hapur ende.',
   'INSUFFICIENT_CREDITS': 'Nuk ke seanca të mbetura në paketë.', 'NO_MEMBERSHIP': 'Nuk ke paketë aktive. Pyet studion.', 'MEMBERSHIP_EXPIRED': 'Paketa jote ka skaduar. Pyet studion.',
   'CANCEL_CLOSED': 'Klasa ka filluar, nuk anulohet më.', 'DUO_TOGETHER': 'DUO-ja juaj rezervohet bashkë: zgjidh "Rezervo për të dyja".',
@@ -85,7 +85,7 @@ const SQ = {
 const EN = {
   INVALID_CREDENTIALS: 'That email or code is not right.', UNAUTHORIZED: 'That email or code is not right.',
   RATE_LIMITED: 'Too many requests. Try again in a little while.', CLASS_FULL: 'That class has just filled up. Pick another time.',
-  CLASS_STARTED: 'Booking for this class has closed.', CLASS_CANCELLED: 'This class is not taking bookings.', STUDIO_CLOSED: 'The studio is closed that day.',
+  CLASS_STARTED: 'Booking for this class has closed.', CLASS_CANCELLED: 'This class is not taking bookings.', CLASS_OFF: 'This class is not taking bookings.', STUDIO_CLOSED: 'The studio is closed that day.',
   ALREADY_BOOKED: 'You already have a place in this class.', BOOKING_NOT_OPEN: 'Booking for this date is not open yet.',
   INSUFFICIENT_CREDITS: 'No sessions left in your package.', NO_MEMBERSHIP: 'You have no active package. Ask the studio.', MEMBERSHIP_EXPIRED: 'Your package has expired. Ask the studio.',
   CANCEL_CLOSED: 'The class has started, it can no longer be cancelled.', DUO_TOGETHER: 'Your DUO is booked together: choose "Book for both of us".',
@@ -507,7 +507,7 @@ async function bookAsVisitor() {
     loadSessions();
     go('done');
   } catch (e) {
-    if (['CLASS_FULL', 'CLASS_STARTED', 'CLASS_CANCELLED', 'ALREADY_BOOKED'].includes(e.code)) { S.key = null; await loadSessions(); S.picked = null; S.view = 'pick'; }
+    if (['CLASS_FULL', 'CLASS_STARTED', 'CLASS_CANCELLED', 'CLASS_OFF', 'ALREADY_BOOKED'].includes(e.code)) { S.key = null; await loadSessions(); S.picked = null; S.view = 'pick'; }
     fail(e);
   }
 }
