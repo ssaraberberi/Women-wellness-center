@@ -336,7 +336,6 @@ const dict = {
   viewingAs: ['Po shikon si {name}', 'Viewing as {name}'],
   leaveViewAs: ['Dil', 'Leave'],
   noBookingsYet: ['Ende pa rezervime', 'No bookings yet'],
-  canWork: ['Mund të punosh', 'You can work'],
   clientsToday: ['{n} kliente sot', '{n} clients today'],
   upcomingWeek: ['{n} seanca këtë javë', '{n} sessions this week'],
   scheduleChanges: ['Ndryshime', 'Changes'],
