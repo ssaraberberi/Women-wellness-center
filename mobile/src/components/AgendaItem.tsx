@@ -47,6 +47,8 @@ export function AgendaItem({ item, onPress }: { item: StaffItem; onPress: () => 
         </Text>
         {item.kind === 'class' && item.names?.length && !cancelled ? (
           <Text variant="small" style={{ color: colors.ink, marginTop: 2 }}>{item.names.join(', ')}</Text>
+        ) : item.kind === 'class' && !item.booked && !cancelled && item.status === 'SCHEDULED' && new Date(item.startsAt) > new Date() ? (
+          <Text variant="small" style={{ color: colors.muted, marginTop: 2, fontStyle: 'italic' }}>{t('noBookingsYet')}</Text>
         ) : null}
       </View>
       {cancelled ? <Badge label={t('CANCELLED')} tone="danger" /> : item.status === 'COMPLETED' || item.status === 'NO_SHOW' ? <Badge label={t(item.status)} /> : null}

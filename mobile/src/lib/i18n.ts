@@ -310,6 +310,8 @@ const dict = {
   // staff
   todaysSessions: ['Seancat e sotme', "Today's sessions"],
   nothingToday: ['Asgjë sot', 'Nothing today'],
+  noBookingsYet: ['Ende pa rezervime', 'No bookings yet'],
+  canWork: ['Mund të punosh', 'You can work'],
   clientsToday: ['{n} kliente sot', '{n} clients today'],
   upcomingWeek: ['{n} seanca këtë javë', '{n} sessions this week'],
   scheduleChanges: ['Ndryshime', 'Changes'],
