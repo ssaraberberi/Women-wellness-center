@@ -85,6 +85,8 @@ export async function calendarRoutes(app: FastifyInstance) {
       const where: Prisma.ClassSessionWhereInput = {
         startsAt: { gte: start, lt: end },
         status: { not: 'CANCELLED' },
+        // A class with no instructor is off and marks no day, unless someone is still booked in it.
+        OR: [{ instructorId: { not: null } }, { bookings: { some: { status: 'BOOKED' } } }],
         ...(user.role === 'STAFF' ? { instructorId: user.id } : {}),
       };
       const sessions = await prisma.classSession.findMany({

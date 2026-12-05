@@ -37,7 +37,9 @@ export default function AdminCalendar() {
   const sq = useQuery({ queryKey: ['admin-sessions', date], queryFn: () => api<SessionDto[]>('GET', `/admin/sessions?from=${date}&to=${date}`), enabled: tab === 'pilates' });
   const aq = useQuery({ queryKey: ['admin-appts', date], queryFn: () => api<AdminAppt[]>('GET', `/admin/spa/appointments?from=${date}&to=${date}`), enabled: tab === 'spa' });
 
-  const shown = (sq.data ?? []).filter((s) => fullDay || s.booked > 0);
+  // A class with no instructor is off: it is not listed (unless someone is still booked in it).
+  const live = (sq.data ?? []).filter((s) => s.instructor || s.booked > 0);
+  const shown = live.filter((s) => fullDay || s.booked > 0);
 
   const act = useMutation({
     mutationFn: ({ id, action }: { id: string; action: 'cancel' | 'COMPLETED' | 'NO_SHOW' }) =>
@@ -84,7 +86,7 @@ export default function AdminCalendar() {
               </Text>
             </View>
           ))
-        ) : !fullDay && sq.data.length ? (
+        ) : !fullDay && live.length ? (
           <EmptyState icon="calendar" title={t('noBookedClasses')} body={t('noBookedClassesSub')} action={<Button small title={t('fullDayView')} onPress={() => setFullDay(true)} />} />
         ) : (
           <EmptyState icon="calendar" title={t('noClasses')} />
