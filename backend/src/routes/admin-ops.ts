@@ -5,10 +5,10 @@ import { route, zDate, zIdParams, zTime } from '../lib/http.js';
 import { prisma, transaction } from '../lib/prisma.js';
 import { E } from '../lib/errors.js';
 import { audit, getSettings } from '../lib/settings.js';
-import { TZ, addMinutes, dbDate, fromDbDate, studioDateTime, studioDayRange, studioNow } from '../lib/time.js';
+import { TZ, addMinutes, dbDate, fromDbDate, studioDate, studioDateTime, studioDayRange, studioNow } from '../lib/time.js';
 import { personName, sessionInclude, sessionsForUser } from '../lib/dto.js';
 import { bookClass, cancelBooking, cancelSession, lockSession, offerFreedPlaces, restoreBookingCredit, whenText } from '../services/booking.js';
-import { addClosure, generateSessions, regenerateTemplate } from '../services/schedule.js';
+import { addClosure, generateSessions, gridAssignments, gridKey, regenerateTemplate, weekOfMonth } from '../services/schedule.js';
 import { analytics } from '../services/analytics.js';
 import { notify } from '../services/notify.js';
 import { usableCredits } from '../services/credits.js';
@@ -206,6 +206,83 @@ export async function adminOpsRoutes(app: FastifyInstance) {
     return { ok: true, removedSessions: await removeTemplate(params.id, user.id) };
   });
   route(app, { method: 'POST', url: '/admin/templates/generate', access: [...ADMIN], summary: 'Generate classes up to the horizon now', tags: ['admin'] }, async () => ({ created: await generateSessions() }));
+
+  // ─────────────── instructor grid ───────────────
+  /**
+   * Hours down, weekdays across, an instructor per cell and per week of the
+   * month. Saving applies it to every upcoming class for the next 3 months,
+   * booked or not, and to classes generated later in that time. Nobody is
+   * notified: the studio tells the instructors itself.
+   */
+  route(app, { method: 'GET', url: '/admin/timetable-grid', access: [...ADMIN], summary: 'The instructor grid: weekly slots, who teaches each week of the month', tags: ['admin'] }, async () => {
+    const [templates, grid, staff] = await Promise.all([
+      prisma.classScheduleTemplate.findMany({ where: { active: true }, include: { classType: true }, orderBy: [{ startTime: 'asc' }, { weekday: 'asc' }] }),
+      gridAssignments(),
+      prisma.staffProfile.findMany({ where: { isInstructor: true, active: true, user: { status: 'ACTIVE' } }, include: { user: { include: { profile: true } } } }),
+    ]);
+    const today = studioDate(new Date());
+    const live = templates.filter((t) => !t.validUntil || fromDbDate(t.validUntil) >= today);
+    const slots = new Map<string, { weekday: number; startTime: string; className: string; weeks: (string | null)[] }>();
+    for (const t of live) {
+      const k = `${t.weekday}|${t.startTime}`;
+      if (slots.has(k)) continue;
+      slots.set(k, {
+        weekday: t.weekday,
+        startTime: t.startTime,
+        className: t.classType.name,
+        weeks: [1, 2, 3, 4].map((w) => {
+          const g = grid.get(gridKey(t.weekday, t.startTime, w));
+          return g ? g.instructorId : t.instructorId;
+        }),
+      });
+    }
+    const until = [...grid.values()].map((g) => g.until).sort().pop() ?? null;
+    return {
+      slots: [...slots.values()],
+      validUntil: until,
+      instructors: staff.map((s) => ({ id: s.userId, name: personName(s.user.profile) })).sort((a, b) => a.name.localeCompare(b.name)),
+    };
+  });
+  route(
+    app,
+    {
+      method: 'PUT',
+      url: '/admin/timetable-grid',
+      access: [...ADMIN],
+      summary: 'Save the instructor grid: applies to every upcoming class for 3 months, without notifying anyone',
+      tags: ['admin'],
+      body: z.object({ cells: z.array(z.object({ weekday: z.number().int().min(1).max(7), startTime: zTime, week: z.number().int().min(1).max(4), instructorId: z.uuid().nullable() })).max(2000) }),
+    },
+    async ({ body, user }) => {
+      for (const id of new Set(body.cells.map((c) => c.instructorId).filter((x): x is string => !!x))) await assertInstructor(id);
+      const today = studioDate(new Date());
+      const validUntil = DateTime.fromISO(today, { zone: TZ }).plus({ months: 3 }).toISODate()!;
+      await prisma.$transaction(async (tx) => {
+        await tx.timetableAssignment.deleteMany({});
+        await tx.timetableAssignment.createMany({ data: body.cells.map((c) => ({ ...c, validUntil: dbDate(validUntil) })) });
+      });
+      await generateSessions();
+      // Classes already on the calendar: the grid decides their instructor, booked or not. No notifications.
+      const cells = new Map(body.cells.map((c) => [gridKey(c.weekday, c.startTime, c.week), c.instructorId]));
+      const sessions = await prisma.classSession.findMany({
+        where: { status: 'SCHEDULED', templateId: { not: null }, startsAt: { gt: new Date(), lt: studioDayRange(validUntil).to } },
+        select: { id: true, startsAt: true, instructorId: true },
+      });
+      const moves = new Map<string | null, string[]>();
+      for (const s of sessions) {
+        const d = DateTime.fromJSDate(s.startsAt).setZone(TZ);
+        const k = gridKey(d.weekday, d.toFormat('HH:mm'), weekOfMonth(d.toISODate()!));
+        if (!cells.has(k)) continue;
+        const want = cells.get(k)!;
+        if (want === s.instructorId) continue;
+        moves.set(want, [...(moves.get(want) ?? []), s.id]);
+      }
+      let changed = 0;
+      for (const [instructorId, ids] of moves) changed += (await prisma.classSession.updateMany({ where: { id: { in: ids } }, data: { instructorId } })).count;
+      await audit(prisma, user.id, 'timetable.grid_save', 'timetable', null, { cells: body.cells.length, validUntil, changedClasses: changed });
+      return { ok: true, validUntil, changedClasses: changed };
+    },
+  );
 
   // ─────────────── sessions ───────────────
   route(

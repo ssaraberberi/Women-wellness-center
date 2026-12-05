@@ -13,6 +13,7 @@ const LINKS: { icon: IconName; key: TKey; href: Href }[] = [
   { icon: 'gift', key: 'offersAdmin', href: '/admin/offers' },
   { icon: 'trending-up', key: 'analytics', href: '/admin/analytics' },
   { icon: 'grid', key: 'timetable', href: '/admin/timetable' },
+  { icon: 'users', key: 'instructorGrid', href: '/admin/timetable-grid' },
   { icon: 'check-circle', key: 'classHistory', href: '/admin/history' },
   ...(SPA_ENABLED ? [{ icon: 'feather' as const, key: 'spaManagement' as const, href: '/admin/spa-manage' as const }] : []),
   { icon: 'inbox', key: 'requests', href: '/admin/requests' },

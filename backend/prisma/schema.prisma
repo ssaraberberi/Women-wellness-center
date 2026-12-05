@@ -112,6 +112,7 @@ model StaffProfile {
   timeOff               TimeOffRequest[]
   sessions              ClassSession[]
   templates             ClassScheduleTemplate[]
+  timetableAssignments  TimetableAssignment[]
   appointments          SpaAppointment[]         @relation("TherapistAppointments")
 
   @@map("staff_profiles")
@@ -230,6 +231,25 @@ model ClassScheduleTemplate {
   sessions     ClassSession[]
 
   @@map("class_schedule_templates")
+}
+
+/**
+ * The admin's instructor grid: who teaches a weekly slot (weekday + start time)
+ * in a given week of the month (1 = days 1–7, 2 = 8–14, 3 = 15–21, 4 = 22–end),
+ * until validUntil. It wins over the weekly slot's own instructor while it lasts.
+ */
+model TimetableAssignment {
+  id           String        @id @default(uuid()) @db.Uuid
+  weekday      Int // 1 = Monday … 7 = Sunday (ISO)
+  startTime    String        @map("start_time") // "HH:mm" studio time
+  week         Int // 1–4
+  instructorId String?       @map("instructor_id") @db.Uuid
+  validUntil   DateTime      @map("valid_until") @db.Date
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  instructor   StaffProfile? @relation(fields: [instructorId], references: [userId])
+
+  @@unique([weekday, startTime, week])
+  @@map("timetable_assignments")
 }
 
 enum SessionStatus {

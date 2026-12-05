@@ -11,11 +11,23 @@ import { cancelSpa } from './spa.js';
  * by regeneration; the rest is created, and only created — the unique
  * (template, start) pair makes running this twice harmless.
  */
+/** Week of the month for the instructor grid: days 1–7 → 1, 8–14 → 2, 15–21 → 3, 22 to the end → 4. */
+export const weekOfMonth = (date: string) => Math.min(4, Math.ceil(Number(date.slice(8, 10)) / 7));
+export const gridKey = (weekday: number, startTime: string, week: number) => `${weekday}|${startTime}|${week}`;
+
+/** The instructor grid in force: key → { instructor, last date }. */
+export async function gridAssignments() {
+  const today = DateTime.now().setZone(TZ).toISODate()!;
+  const rows = await prisma.timetableAssignment.findMany({ where: { validUntil: { gte: dbDate(today) } } });
+  return new Map(rows.map((r) => [gridKey(r.weekday, r.startTime, r.week), { instructorId: r.instructorId, until: fromDbDate(r.validUntil) }]));
+}
+
 export async function generateSessions(days?: number) {
   const settings = await getSettings();
   const horizon = days ?? settings.scheduleHorizonDays;
   const today = DateTime.now().setZone(TZ).startOf('day');
   const templates = await prisma.classScheduleTemplate.findMany({ where: { active: true }, include: { classType: true } });
+  const grid = await gridAssignments();
   const closures = new Set((await prisma.studioClosure.findMany({ where: { date: { gte: dbDate(today.toISODate()!) } } })).map((c) => fromDbDate(c.date)));
 
   const rows = [];
@@ -29,10 +41,11 @@ export async function generateSessions(days?: number) {
       if (t.validUntil && fromDbDate(t.validUntil) < date) continue;
       const startsAt = studioDateTime(date, t.startTime);
       if (startsAt <= new Date()) continue;
+      const g = grid.get(gridKey(t.weekday, t.startTime, weekOfMonth(date)));
       rows.push({
         classTypeId: t.classTypeId,
         templateId: t.id,
-        instructorId: t.instructorId,
+        instructorId: g && g.until >= date ? g.instructorId : t.instructorId,
         startsAt,
         endsAt: addMinutes(startsAt, t.durationMin),
         capacity: t.capacity,
