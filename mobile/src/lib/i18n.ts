@@ -310,6 +310,10 @@ const dict = {
   // staff
   todaysSessions: ['Seancat e sotme', "Today's sessions"],
   nothingToday: ['Asgjë sot', 'Nothing today'],
+  viewAsStaff: ['Shiko si ajo', 'View as her'],
+  viewAsHint: ['Hyn në aplikacion siç e sheh ajo, vetëm për të parë. Nuk mund të ndryshosh asgjë.', 'Opens the app as she sees it, to look only. You cannot change anything.'],
+  viewingAs: ['Po shikon si {name}', 'Viewing as {name}'],
+  leaveViewAs: ['Dil', 'Leave'],
   noBookingsYet: ['Ende pa rezervime', 'No bookings yet'],
   canWork: ['Mund të punosh', 'You can work'],
   clientsToday: ['{n} kliente sot', '{n} clients today'],
@@ -648,6 +652,7 @@ const errors: Record<string, [string, string]> = {
   FRIEND_REQUIRED: ['Kjo ofertë kërkon shoqen tënde.', 'This offer needs your friend.'],
   ORDER_NOT_PENDING: ['Kjo porosi nuk pret më pagesë.', 'This order is no longer waiting for payment.'],
   FORBIDDEN: ['Nuk ke leje për këtë.', 'You are not allowed to do this.'],
+  READ_ONLY: ['Je vetëm duke parë: ndryshimet nuk lejohen.', 'View only: changes are not allowed.'],
   NOT_FOUND: ['Nuk u gjet.', 'Not found.'],
   UNAUTHORIZED: ['Hyr sërish.', 'Please sign in again.'],
   SERVER_ERROR: ['Diçka shkoi keq nga ana jonë. Provo sërish.', 'Something went wrong on our side. Try again.'],

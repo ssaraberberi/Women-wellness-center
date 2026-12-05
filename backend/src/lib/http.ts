@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { Role } from '@prisma/client';
 import { z, type ZodType } from 'zod';
-import { E } from './errors.js';
+import { AppError, E } from './errors.js';
 import { env } from '../env.js';
 import { authenticate, type AuthUser } from '../services/tokens.js';
 
@@ -72,6 +72,8 @@ export function route<B extends ZodType = ZodType<undefined>, Q extends ZodType 
       if (def.access !== 'public') {
         user = await authenticate(req.headers.authorization);
         if (Array.isArray(def.access) && !def.access.includes(user.role)) throw E.forbidden();
+        // An admin viewing as a team member reads only: every change is refused here, whatever the route.
+        if (user.readOnly && def.method !== 'GET') throw new AppError(403, 'READ_ONLY', 'View only: changes are not allowed');
       }
       const parse = <T extends ZodType | undefined>(schema: T, value: unknown, where: string) => {
         if (!schema) return undefined;

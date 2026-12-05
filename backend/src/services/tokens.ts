@@ -16,6 +16,23 @@ export interface AuthUser {
   isInstructor: boolean;
   isTherapist: boolean;
   canViewClientNotes: boolean;
+  /** An admin looking at the app as this team member: may read, may change nothing. */
+  readOnly?: boolean;
+  viewedBy?: string;
+}
+
+const VIEW_AS_MIN = 60;
+
+/** A short, read-only access token for an admin to see the app as a team member sees it. No refresh token. */
+export async function signViewAsToken(targetId: string, adminId: string) {
+  const token = await new SignJWT({ role: 'STAFF', ro: true, by: adminId })
+    .setProtectedHeader({ alg: 'HS256' })
+    .setSubject(targetId)
+    .setIssuer(ISSUER)
+    .setIssuedAt()
+    .setExpirationTime(`${VIEW_AS_MIN}m`)
+    .sign(key);
+  return { accessToken: token, expiresIn: VIEW_AS_MIN * 60 };
 }
 
 export async function signAccessToken(userId: string, role: Role) {
@@ -36,11 +53,18 @@ export async function authenticate(header: string | undefined): Promise<AuthUser
   const token = header?.startsWith('Bearer ') ? header.slice(7) : null;
   if (!token) throw E.unauthorized();
   let sub: string;
+  let by: string | null = null;
   try {
     const { payload } = await jwtVerify(token, key, { issuer: ISSUER, algorithms: ['HS256'] });
     sub = String(payload.sub);
+    if (payload.ro === true) by = String(payload.by ?? '');
   } catch {
     throw E.unauthorized('Session expired');
+  }
+  // A view-as token lives only while the admin who opened it is still an active admin.
+  if (by !== null) {
+    const admin = await prisma.user.findUnique({ where: { id: by }, select: { role: true, status: true } });
+    if (!admin || admin.role !== 'ADMIN' || admin.status !== 'ACTIVE') throw E.unauthorized();
   }
   const user = await prisma.user.findUnique({
     where: { id: sub },
@@ -54,6 +78,7 @@ export async function authenticate(header: string | undefined): Promise<AuthUser
     isInstructor: !!user.staffProfile?.isInstructor,
     isTherapist: !!user.staffProfile?.isTherapist,
     canViewClientNotes: user.role === 'ADMIN' || !!user.staffProfile?.canViewClientNotes,
+    ...(by !== null ? { readOnly: true, viewedBy: by } : {}),
   };
 }
 

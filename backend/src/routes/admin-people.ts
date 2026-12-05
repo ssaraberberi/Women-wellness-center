@@ -12,7 +12,7 @@ import { studioDate, studioDayRange } from '../lib/time.js';
 import { personName, userSummary } from '../lib/dto.js';
 import { notify } from '../services/notify.js';
 import { normalizeEmail } from '../services/auth.js';
-import { revokeAllSessions } from '../services/tokens.js';
+import { revokeAllSessions, signViewAsToken } from '../services/tokens.js';
 import { adjustWallet, spendCredits } from '../services/credits.js';
 
 /** A visit with no class in the system is a session taken off with this reason, then the date. */
@@ -198,6 +198,17 @@ export async function adminPeopleRoutes(app: FastifyInstance) {
         await audit(tx, user.id, 'staff.hours', 'user', params.id, body);
       });
       return { ok: true };
+    },
+  );
+
+  route(
+    app,
+    { method: 'POST', url: '/admin/staff/:id/view-as', access: [...ADMIN], summary: 'A read-only session to see the app as this instructor or therapist sees it', tags: ['admin-staff'], params: zIdParams },
+    async ({ params, user, req }) => {
+      const target = await prisma.user.findUnique({ where: { id: params.id }, include: { profile: true } });
+      if (!target || target.role !== 'STAFF' || target.status !== 'ACTIVE') throw E.notFound('Team member');
+      await audit(prisma, user.id, 'staff.view_as', 'user', target.id, undefined, req.ip);
+      return { ...(await signViewAsToken(target.id, user.id)), name: personName(target.profile) };
     },
   );
 

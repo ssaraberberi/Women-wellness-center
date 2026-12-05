@@ -1,6 +1,6 @@
 import Feather from '@expo/vector-icons/Feather';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable } from 'react-native';
 import { Alert } from '@/lib/alert';
@@ -8,6 +8,7 @@ import { Badge, Button, Card, Chip, ErrorState, Field, Gap, Header, Row, Screen,
 import { api } from '@/lib/api';
 import { SPA_ENABLED } from '@/lib/features';
 import { useAuth } from '@/lib/auth-store';
+import { enterViewAs } from '@/lib/session';
 import { whenShort } from '@/lib/format';
 import { errorText, useT } from '@/lib/i18n';
 import type { Treatment } from '@/lib/types';
@@ -47,6 +48,19 @@ export default function AdminStaffMember() {
   const qc = useQueryClient();
   const { t, lang, tEnum } = useT();
   const amOwner = useAuth((s) => !!s.me?.isOwner);
+  const router = useRouter();
+  const [opening, setOpening] = useState(false);
+  const viewAs = async () => {
+    setOpening(true);
+    try {
+      await enterViewAs(id);
+      router.replace('/staff');
+    } catch (e) {
+      Alert.alert('DUA', errorText(e, lang));
+    } finally {
+      setOpening(false);
+    }
+  };
   const q = useQuery({ queryKey: ['admin-staff', id], queryFn: () => api<Detail>('GET', `/admin/staff/${id}`) });
   const treatments = useQuery({ queryKey: ['admin-treatments'], queryFn: () => api<Treatment[]>('GET', '/admin/spa/treatments'), enabled: SPA_ENABLED });
   const s = q.data;
@@ -90,6 +104,13 @@ export default function AdminStaffMember() {
         {s.isOwner ? <Badge label={t('owner')} tone="wine" /> : null}
         {s.attendance.map((a) => <Badge key={a.status} label={`${tEnum(a.status)} ${a._count}`} />)}
       </Row>
+      {s.role === 'STAFF' && s.status === 'ACTIVE' ? (
+        <>
+          <Gap h={space.md} />
+          <Button variant="secondary" icon="eye" title={t('viewAsStaff')} onPress={() => void viewAs()} loading={opening} />
+          <Text variant="caption" style={{ marginTop: space.xs }}>{t('viewAsHint')}</Text>
+        </>
+      ) : null}
 
       <Section title={t('settings')}>
         <ToggleRow label={t('isInstructor')} value={flags.isInstructor} onChange={(v) => setFlags({ ...flags, isInstructor: v })} />

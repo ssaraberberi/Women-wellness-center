@@ -30,7 +30,23 @@ export async function completeSignIn(tokens: { accessToken: string; refreshToken
   void registerForPush();
 }
 
+/** The admin sees the app as this instructor sees it. The server refuses every change. */
+export async function enterViewAs(staffId: string) {
+  const res = await api<{ accessToken: string; name: string }>('POST', `/admin/staff/${staffId}/view-as`);
+  const { accessToken, me } = useAuth.getState();
+  if (!me) return;
+  useAuth.setState({ viewAs: { name: res.name, adminAccess: accessToken, adminMe: me }, accessToken: res.accessToken });
+  queryClient.clear();
+  await loadMe();
+}
+
+export function exitViewAs() {
+  useAuth.getState().leaveViewAs();
+  queryClient.clear();
+}
+
 export async function signOut() {
+  if (useAuth.getState().viewAs) return exitViewAs();
   const { refreshToken, signOutLocal } = useAuth.getState();
   await unregisterPush();
   if (refreshToken) {

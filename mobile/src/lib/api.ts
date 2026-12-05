@@ -24,6 +24,8 @@ let refreshing: Promise<boolean> | null = null;
 /** One refresh at a time: ten requests that all got 401 share one rotation. */
 export function refreshSession(): Promise<boolean> {
   refreshing ??= (async () => {
+    // A view-as session has no refresh token: when it ends, the admin is back in her own session.
+    if (useAuth.getState().viewAs) useAuth.getState().leaveViewAs();
     const { refreshToken, setTokens, signOutLocal } = useAuth.getState();
     if (!refreshToken) return false;
     // A server that never answers must not hold the launch splash forever.

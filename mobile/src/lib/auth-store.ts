@@ -29,6 +29,10 @@ interface AuthState {
   refreshToken: string | null;
   me: Me | null;
   lang: 'sq' | 'en';
+  /** An admin looking at the app as a team member (read-only). Lives in memory only. */
+  viewAs: { name: string; adminAccess: string | null; adminMe: Me } | null;
+  /** Back to the admin's own session, in memory: nothing is stored or fetched. */
+  leaveViewAs: () => void;
   setTokens: (access: string, refresh: string) => Promise<void>;
   setMe: (me: Me | null) => void;
   setLang: (lang: 'sq' | 'en') => void;
@@ -40,18 +44,23 @@ interface AuthState {
  * The refresh token lives in the Keychain / Keystore (localStorage on the web); the
  * short-lived access token only in memory.
  */
-export const useAuth = create<AuthState>((set) => ({
+export const useAuth = create<AuthState>((set, get) => ({
   ready: false,
   accessToken: null,
   refreshToken: null,
   me: null,
   lang: 'sq',
+  viewAs: null,
+  leaveViewAs: () =>
+    set((st) => (st.viewAs ? { accessToken: st.viewAs.adminAccess, me: st.viewAs.adminMe, viewAs: null } : {})),
   setTokens: async (accessToken, refreshToken) => {
     await storage.set(REFRESH_KEY, refreshToken);
     set({ accessToken, refreshToken });
   },
   setMe: (me) => {
     set({ me });
+    if (get().viewAs) return; // her profile is shown, but the admin's stored session and language stay
+
     if (me) void storage.set(ME_KEY, JSON.stringify(me));
     if (me?.profile?.language) {
       set({ lang: me.profile.language });
@@ -64,7 +73,7 @@ export const useAuth = create<AuthState>((set) => ({
   },
   signOutLocal: async () => {
     await Promise.all([storage.remove(REFRESH_KEY), storage.remove(ME_KEY)]);
-    set({ accessToken: null, refreshToken: null, me: null });
+    set({ accessToken: null, refreshToken: null, me: null, viewAs: null });
   },
   hydrate: async () => {
     const [refreshToken, lang, meJson] = await Promise.all([storage.get(REFRESH_KEY), storage.get(LANG_KEY), storage.get(ME_KEY)]);
