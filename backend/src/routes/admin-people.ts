@@ -22,6 +22,37 @@ import { whenText } from '../services/booking.js';
 
 const ADMIN = ['ADMIN'] as const;
 
+
+/* The client list's filters. "Plans" are the monthly packages (DUO and
+   combos too); a single class or a trial is not one. A disabled account sits
+   only under its own filter, so the others are people who can still come. */
+export const CLIENT_SEGMENTS = ['all', 'active', 'plan', 'planExpired', 'single', 'none', 'disabled'] as const;
+type ClientSegment = (typeof CLIENT_SEGMENTS)[number];
+const PLAN_KINDS = ['PACKAGE', 'DUO', 'COMBO', 'PROMO'] as const;
+
+export function clientSegment(k: ClientSegment, now: Date): Prisma.UserWhereInput {
+  const plan = { product: { kind: { in: [...PLAN_KINDS] } } };
+  const livePlan: Prisma.MembershipPurchaseWhereInput = { ...plan, status: 'ACTIVE', wallet: { expiresAt: { gt: now } } };
+  const bought: Prisma.MembershipPurchaseWhereInput = { status: { in: ['ACTIVE', 'EXPIRED'] } };
+  const canCome: Prisma.UserWhereInput = { status: { not: 'DISABLED' } };
+  switch (k) {
+    case 'all':
+      return {};
+    case 'active': // booked a class in the last 30 days, or has one coming
+      return { ...canCome, bookings: { some: { status: 'BOOKED', session: { startsAt: { gte: new Date(now.getTime() - 30 * 86_400_000) } } } } };
+    case 'plan':
+      return { ...canCome, purchases: { some: livePlan } };
+    case 'planExpired':
+      return { ...canCome, AND: [{ purchases: { some: { ...plan, ...bought } } }, { purchases: { none: livePlan } }] };
+    case 'single':
+      return { ...canCome, AND: [{ purchases: { some: { ...bought, product: { kind: { in: ['SINGLE', 'TRIAL'] } } } } }, { purchases: { none: { ...plan, ...bought } } }] };
+    case 'none':
+      return { ...canCome, purchases: { none: bought } };
+    case 'disabled':
+      return { status: 'DISABLED' };
+  }
+}
+
 export async function adminPeopleRoutes(app: FastifyInstance) {
   // ─────────────── staff ───────────────
   route(app, { method: 'GET', url: '/admin/staff', access: [...ADMIN], summary: 'Instructors, therapists and admins', tags: ['admin-staff'] }, async () => {
@@ -340,13 +371,31 @@ export async function adminPeopleRoutes(app: FastifyInstance) {
   // ─────────────── clients ───────────────
   route(
     app,
-    { method: 'GET', url: '/admin/clients', access: [...ADMIN], summary: 'Search clients by name, email or phone', tags: ['admin-clients'], query: z.object({ q: z.string().max(100).optional(), limit: z.coerce.number().min(1).max(200).default(50) }) },
+    { method: 'GET', url: '/admin/clients/segments', access: [...ADMIN], summary: 'How many clients fall in each filter of the client list', tags: ['admin-clients'] },
+    async () => {
+      const now = new Date();
+      const counts = await Promise.all(CLIENT_SEGMENTS.map((k) => prisma.user.count({ where: { role: 'CLIENT', status: { not: 'DELETED' }, ...clientSegment(k, now) } })));
+      return Object.fromEntries(CLIENT_SEGMENTS.map((k, i) => [k, counts[i]]));
+    },
+  );
+
+  route(
+    app,
+    {
+      method: 'GET',
+      url: '/admin/clients',
+      access: [...ADMIN],
+      summary: 'Search clients by name, email or phone, optionally within one filter',
+      tags: ['admin-clients'],
+      query: z.object({ q: z.string().max(100).optional(), segment: z.enum(CLIENT_SEGMENTS).optional(), limit: z.coerce.number().min(1).max(500).default(50) }),
+    },
     async ({ query }) => {
       const q = query.q?.trim();
       const rows = await prisma.user.findMany({
         where: {
           role: 'CLIENT',
           status: { not: 'DELETED' },
+          ...(query.segment ? clientSegment(query.segment, new Date()) : {}),
           ...(q
             ? {
                 OR: [
