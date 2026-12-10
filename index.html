@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Reformer Pilates in Tirana — DUA Pilates and Spa</title>
 <meta name="description" content="Reformer Pilates and spa in Tirana. Small classes on the reformer, private sessions, and massage and body treatments in the same studio.">
-<meta name="theme-color" content="#F3F0E9">
+<meta name="theme-color" content="#F6F3EE">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DUA Pilates and Spa">
 <meta property="og:locale" content="sq_AL">
@@ -22,6 +22,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23481F30'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='19' fill='%23F3F0E9' text-anchor='middle'%3ED%3C/text%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/cormorant-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/dm-sans-normal-300-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/pinyon-script-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -100,26 +101,27 @@
 </script>
 <link rel="stylesheet" href="assets/css/fonts.css">
 <link rel="stylesheet" href="assets/css/styles.css">
+<link rel="stylesheet" href="assets/css/editorial.css">
 <script>document.documentElement.className=document.documentElement.className.replace('no-js','js');</script>
 </head>
-<body>
+<body class="ed">
 
 <a class="skip" href="#main">Skip to content</a>
 
-<!-- ───────────────────────────── NAV ───────────────────────────── -->
-<header class="nav" id="nav">
+<!-- ───────────────────────────── NAV ─────────────────────────────
+     One thin bar on the ivory ground: the wordmark, a few words, one button. -->
+<header class="nav ed-nav" id="nav">
   <div class="nav__bar">
     <a class="nav__logo" href="#top" aria-label="DUA, home">
       <span class="nav__logoMark" aria-hidden="true">DUA</span>
     </a>
 
     <nav class="nav__links" aria-label="Primary">
-      <a href="#reformer">Reformer</a>
-      <a href="/spa">Spa</a>
-      <a href="#private">Private</a>
-      <a href="#memberships">Memberships</a>
-      <a href="#schedule">Schedule</a>
-      <a href="#find">Visit</a>
+      <a href="#method" data-sq="Metoda">Method</a>
+      <a href="#classes" data-sq="Klasat">Classes</a>
+      <a href="/spa" data-sq="Spa">Spa</a>
+      <a href="#memberships" data-sq="Abonimet">Memberships</a>
+      <a href="#find" data-sq="Na vizito">Visit</a>
     </nav>
 
     <div class="nav__right">
@@ -128,28 +130,26 @@
         <span aria-hidden="true">/</span>
         <button class="lang__btn is-active" data-lang="sq" type="button" aria-pressed="true">AL</button>
       </div>
-      <a class="btn btn--sm nav__book" href="/book">Book your class</a>
+      <a class="ed-btn ed-btn--sm nav__book" href="/book" data-sq="Rezervo">Book</a>
       <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu">
         <span></span><span></span>
       </button>
     </div>
   </div>
-  <span class="nav__line" aria-hidden="true"></span>
 </header>
 
 <!-- ───────────────────────────── MOBILE MENU ───────────────────────────── -->
-<div class="menu" id="menu" hidden>
+<div class="menu ed-menu" id="menu" hidden>
   <div class="menu__inner">
     <nav class="menu__links" aria-label="Mobile">
-      <a href="#reformer"><em>01</em> Reformer</a>
-      <a href="/spa"><em>02</em> Spa</a>
-      <a href="#private"><em>03</em> Private sessions</a>
-      <a href="#memberships"><em>04</em> Memberships</a>
-      <a href="#schedule"><em>05</em> Schedule</a>
-      <a href="#find"><em>06</em> Visit</a>
+      <a href="#method" data-sq="Metoda">Method</a>
+      <a href="#classes" data-sq="Klasat">Classes</a>
+      <a href="/spa" data-sq="Spa">Spa</a>
+      <a href="#memberships" data-sq="Abonimet">Memberships</a>
+      <a href="#find" data-sq="Na vizito">Visit</a>
     </nav>
     <div class="menu__foot">
-      <a class="btn" href="/book">Book your class</a>
+      <a class="ed-btn" href="/book" data-sq="Rezervo klasën">Book a class</a>
       <div class="lang lang--menu" role="group" aria-label="Language">
         <button class="lang__btn" data-lang="en" type="button" aria-pressed="false">English</button>
         <span aria-hidden="true">/</span>
@@ -163,99 +163,86 @@
 <main id="main">
 <span id="top"></span>
 
-<!-- ───────────────────────────── 1. HERO ───────────────────────────── -->
-<section class="hero" id="hero">
-  <div class="hero__content">
-    <p class="eyebrow">Reformer Pilates &amp; Spa · Tirana</p>
-    <h1 class="hero__title">
-      <span class="line">Because</span>
-      <span class="line"><em>I want to.</em></span>
+<!-- ───────────────────────────── 1. HERO ─────────────────────────────
+     The photograph, the wordmark with a hand-written line across it, one
+     sentence and one button. -->
+<section class="ed-hero" id="hero">
+  <picture class="ed-hero__media">
+    <source media="(max-width: 759px)" srcset="assets/img/hero-reformer-mobile-900.jpg" width="900" height="1598">
+    <img src="assets/img/hero-reformer-1700.jpg" srcset="assets/img/hero-reformer-1100.jpg 1100w, assets/img/hero-reformer-1700.jpg 1700w"
+         sizes="100vw" width="1700" height="887" fetchpriority="high"
+         alt="The reformer studio in daylight: oak reformers, a lit shelf and the DUA wall">
+  </picture>
+  <div class="ed-hero__veil" aria-hidden="true"></div>
+  <div class="ed-hero__text">
+    <h1 class="ed-mark">
+      <span class="ed-mark__caps">DUA</span>
+      <span class="ed-mark__script">Pilates &amp; Spa</span>
     </h1>
-    <p class="hero__sub">Movement, recovery and a little time just for you.</p>
-    <div class="hero__cta">
-      <a class="btn" href="/book">Book your class</a>
-      <a class="link" href="#studio">Explore the studio</a>
-    </div>
-  </div>
-  <div class="hero__media">
-    <img src="assets/img/dua-studio-daylight-1086.jpg"
-         srcset="assets/img/dua-studio-daylight-720.jpg 720w, assets/img/dua-studio-daylight-1086.jpg 1086w"
-         sizes="(max-width: 759px) 100vw, 56vw" width="1086" height="1300"
-         alt="The reformer studio in daylight: oak reformers, a lit shelf and the DUA wall" fetchpriority="high">
-  </div>
-  <div class="hero__scrim" aria-hidden="true"></div>
-</section>
-
-<!-- ───────────────────────────── BLACK FRIDAY (offer) ─────────────────────────────
-     Hidden until assets/js/blackfriday.js finds the BLACK FRIDAY offer live in
-     the catalogue with places left; the places come from the desk's sales and
-     the whole thing (this, the bar at the bottom, the one-time pop-up) goes away
-     at zero. Prices are filled in from the offer's package. -->
-<section class="bf on-dark" id="black-friday" aria-labelledby="bf-title" hidden data-bf>
-  <div class="bf__ribbon bf__ribbon--top" aria-hidden="true"><span>Black Friday • Black Friday • Black Friday • Black Friday • Black Friday • Black Friday • Black Friday • Black Friday •</span></div>
-  <div class="bf__inner wrap">
-    <p class="bf__brand">DUA <span>Pilates &amp; Spa</span></p>
-    <h2 class="bf__title" id="bf-title"><span data-sq="Black">Black</span> <em data-sq="Friday">Friday</em></h2>
-    <p class="bf__tag" data-sq="Vetëm për 10 vajza">For 10 women only</p>
-
-    <div class="bf__deal">
-      <div class="bf__what">
-        <b data-sq="2× në javë">2× a week</b>
-        <span><span data-bf-credits>24</span> <span data-sq="seanca">classes</span> · <span data-bf-months>3</span> <span data-sq="muaj">months</span></span>
-      </div>
-      <div class="bf__price">
-        <s data-bf-was>43,500 ALL</s>
-        <strong data-bf-price>36,000 ALL</strong>
-      </div>
-    </div>
-
-    <div class="bf__left" role="status">
-      <div class="bf__pips" aria-hidden="true" data-bf-pips></div>
-      <p><span data-sq="Mbeten">Only</span> <b data-bf-left>10</b> <span data-sq="nga 10 vende">of 10 places left</span></p>
-    </div>
-
-    <ul class="bf__facts">
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M14.5 14.6c.8-.4 1.6-.6 2.5-.6 2.2 0 3.9 1.5 4.4 4.2"/></svg>
-        <span data-sq="Maksimumi 5 persona në klasë (super private)">At most 5 people per class (super private)</span></li>
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>
-        <span data-sq="Hënë – Shtunë · 07:00 – 21:00">Monday – Saturday · 07:00 – 21:00</span></li>
-    </ul>
-
-    <a class="btn bf__cta" href="/book" data-sq="Rezervo tani">Book now</a>
-    <p class="bf__note" data-sq="Paketa paguhet në studio. Oferta mbyllet kur zihen 10 vendet.">Paid at the studio. The offer closes when the 10 places are taken.</p>
-  </div>
-  <div class="bf__ribbon bf__ribbon--bottom" aria-hidden="true"><span>Black Friday • Black Friday • Black Friday • Black Friday • Black Friday • Black Friday • Black Friday • Black Friday •</span></div>
-</section>
-
-<!-- ───────────────────────────── 2. PHILOSOPHY ───────────────────────────── -->
-<section class="sec philo" id="studio">
-  <div class="wrap philo__grid">
-    <div class="philo__text">
-      <p class="eyebrow" data-reveal>The studio</p>
-      <h2 class="display display--md" data-reveal-lines>
-        <span class="line">A space to move.</span>
-        <span class="line"><em>A moment to pause.</em></span>
-      </h2>
-      <p class="lede" data-reveal>DUA brings together mindful movement and considered recovery in a space designed around you.</p>
-    </div>
-    <figure class="philo__fig" data-reveal-img>
-      <div class="frame"><img loading="lazy" decoding="async"
-        src="assets/img/dua-shelving-750.jpg" width="750" height="1000"
-        alt="An oak shelf lit from within, holding balls, rings and blocks, beside the DUA wall"></div>
-    </figure>
+    <p class="ed-hero__line" data-sq="Reformer Pilates dhe spa në Tiranë, në grupe të vogla">Reformer Pilates and spa in Tirana, in small groups</p>
+    <a class="ed-btn" href="/book" data-sq="Rezervo klasën">Book a class</a>
   </div>
 </section>
 
-<!-- ───────────────────────────── 2b. STEP INSIDE (virtual studio) ─────────────────────────────
-     A panorama of the Reformer room, not a 3D walkthrough: the visitor turns
-     and looks around from one spot. The viewer (assets/js/tour.js) and its
-     library load only when someone presses the button. Scenes are listed in
-     tour.js, so a genuine 360° image or a second room is a config change. -->
-<section class="sec tour" id="inside" aria-labelledby="tour-title">
-  <div class="wrap tour__head">
-    <p class="eyebrow" data-reveal>Virtual studio</p>
-    <h2 class="display display--md" id="tour-title" data-reveal-lines><span class="line">Step inside DUA</span></h2>
-    <p class="lede" data-reveal>Your space to move, breathe &amp; reconnect.</p>
+<!-- ───────────────────────────── 2. METHOD ───────────────────────────── -->
+<section class="ed-sec ed-method" id="method">
+  <figure class="ed-method__fig">
+    <img loading="lazy" decoding="async" src="assets/img/studio-correction-1000.jpg" width="1000" height="1250"
+         alt="An evening class at DUA: the instructor correcting a client on the reformer">
+  </figure>
+  <div class="ed-method__text">
+    <h2 class="ed-label ed-label--lg"><span data-sq="Zbulo metodën">Discover the</span><br><span data-sq="DUA">DUA method</span></h2>
+    <p class="ed-prose" data-sq="Pesëdhjetë minuta në reformer, në një grup të vogël, me një instruktore që të rregullon sustat dhe të korrigjon pozicionin gjatë gjithë klasës. Pa zhurmë dhe pa nxitim: lëvizje e kontrolluar që forcon trupin, drejton qëndrimin dhe të lë më të lehtë se kur erdhe. Pastaj, nëse do, një masazh në dhomën ngjitur.">Fifty minutes on the reformer, in a small group, with an instructor who sets your springs and corrects your position throughout. No noise and no rush: controlled movement that strengthens the body, lengthens your posture and leaves you lighter than when you came in. Then, if you like, a massage in the next room.</p>
+    <dl class="ed-facts">
+      <div><dt data-sq="Klasa">Class</dt><dd data-sq="50 minuta">50 minutes</dd></div>
+      <div><dt data-sq="Grupi">Group</dt><dd data-sq="Deri në 5 veta">Up to 5 people</dd></div>
+      <div><dt data-sq="Hera e parë">First time</dt><dd data-sq="Pa përvojë">No experience needed</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- ───────────────────────────── 3. CLASSES ─────────────────────────────
+     Three ways in, one layout each: photograph, name, a sentence, a link. -->
+<section class="ed-sec ed-classes" id="classes" aria-labelledby="classes-title">
+  <div class="ed-head">
+    <p class="ed-label" data-sq="Çfarë ofrojmë">What we offer</p>
+    <h2 class="ed-title" id="classes-title"><span data-sq="Lëviz.">Move.</span> <em class="ed-script" data-sq="Rikuperohu.">Restore.</em></h2>
+  </div>
+  <div class="ed-cards">
+    <article class="ed-card" id="reformer">
+      <figure><img loading="lazy" decoding="async" src="assets/img/dua-reformer-plants-1086.jpg"
+        srcset="assets/img/dua-reformer-plants-720.jpg 720w, assets/img/dua-reformer-plants-1086.jpg 1086w"
+        sizes="(max-width: 899px) 100vw, 33vw" width="1086" height="1300"
+        alt="A reformer under the DUA wall, cacti and lavender along the window"></figure>
+      <h3 class="ed-label" data-sq="Reformer në grup">Reformer group class</h3>
+      <p class="ed-prose ed-prose--sm" data-sq="Klasa në grupe të vogla, çdo orë nga e hëna në të shtunë. Vjen me paketë mujore ose për një klasë të vetme.">Small group classes, on the hour, Monday to Saturday. Come with a monthly package or for a single class.</p>
+      <a class="ed-link" href="/book" data-sq="Shiko orarin">See the timetable</a>
+    </article>
+    <article class="ed-card" id="private">
+      <figure><img loading="lazy" decoding="async" src="assets/img/reformer-evening-1200.jpg" width="1200" height="1500"
+        sizes="(max-width: 899px) 100vw, 33vw"
+        alt="Reformers in a row in the evening, a warm light along the curtains"></figure>
+      <h3 class="ed-label" data-sq="Seanca private">Private sessions</h3>
+      <p class="ed-prose ed-prose--sm" data-sq="Vetëm ti me instruktoren, ose me një a dy persona që zgjedh ti. Ora ndërtohet rreth trupit dhe qëllimeve të tua.">Just you and your instructor, or with one or two people you choose. The hour is built around your body and your goals.</p>
+      <a class="ed-link" href="https://wa.me/355697104072" target="_blank" rel="noopener" data-sq="Pyet për oraret">Ask for times</a>
+    </article>
+    <article class="ed-card" id="spa">
+      <figure><img loading="lazy" decoding="async" src="assets/img/massage-hands-1100.jpg"
+        srcset="assets/img/massage-hands-1100.jpg 1100w, assets/img/massage-hands-1200.jpg 1200w"
+        sizes="(max-width: 899px) 100vw, 33vw" width="1100" height="1650"
+        alt="A therapist's hands working along the back of the leg"></figure>
+      <h3 class="ed-label" data-sq="Spa">Spa</h3>
+      <p class="ed-prose ed-prose--sm" data-sq="Masazh relaksues dhe i thellë, drenazh limfatik dhe sculpt trupi, në dhoma të ngrohta, me dritë të butë dhe të qeta.">Relaxing and deep-tissue massage, lymphatic drainage and body sculpting, in warm, dim and quiet rooms.</p>
+      <a class="ed-link" href="/spa" data-sq="Menuja e spa-s">The spa menu</a>
+    </article>
+  </div>
+</section>
+
+<!-- ───────────────────────────── 4. STEP INSIDE ───────────────────────────── -->
+<section class="ed-sec ed-tour tour" id="inside" aria-labelledby="tour-title">
+  <div class="ed-head">
+    <p class="ed-label" data-sq="Studio virtuale">Virtual studio</p>
+    <h2 class="ed-title" id="tour-title"><span data-sq="Hyr">Step</span> <em class="ed-script" data-sq="në DUA">inside</em></h2>
   </div>
   <div class="wrap">
     <div class="tour__stage" data-tour data-scene="reformer">
@@ -312,136 +299,28 @@
   </div>
 </section>
 
-<!-- ───────────────────────────── 3. TWO RITUALS ───────────────────────────── -->
-<section class="sec" id="reformer" aria-labelledby="reformer-title">
-  <div class="wrap ritual">
-    <figure class="ritual__fig" data-reveal-img>
-      <div class="frame"><img loading="lazy" decoding="async"
-        src="assets/img/dua-reformer-plants-1086.jpg"
-        srcset="assets/img/dua-reformer-plants-720.jpg 720w, assets/img/dua-reformer-plants-1086.jpg 1086w"
-        sizes="(max-width: 759px) 100vw, 56vw" width="1086" height="1300"
-        alt="A reformer under the DUA wall, cacti and lavender along the window"></div>
-    </figure>
-    <div class="ritual__body">
-      <p class="ritual__label" data-reveal><b>01</b> Reformer</p>
-      <h2 class="display display--md" id="reformer-title" data-reveal-lines>
-        <span class="line">Strength in</span>
-        <span class="line"><em>every movement.</em></span>
-      </h2>
-      <p class="copy" data-reveal>Fifty minutes on the reformer in a small group. Your instructor sets your springs, corrects your form and keeps the pace calm, whether it is your first class or your hundredth.</p>
-      <ul class="ritual__points" data-reveal>
-        <li><b>Small groups</b><span>Time for every one of you.</span></li>
-        <li><b>Hands-on</b><span>Corrections in every class.</span></li>
-        <li><b>First time</b><span>We show you the reformer before you start.</span></li>
-      </ul>
-      <a class="link" href="#memberships" data-open-tab="tab-pilates" data-reveal>Explore Pilates</a>
-    </div>
+<!-- ───────────────────────────── 5. MEMBERSHIPS ─────────────────────────────
+     The packages come from the studio's admin at /app (assets/js/catalog.js). -->
+<section class="ed-sec plans ed-plans" id="memberships">
+  <div class="ed-head">
+    <p class="ed-label" data-sq="Abonimet">Memberships</p>
+    <h2 class="ed-title"><span data-sq="Gjej">Find your</span> <em class="ed-script" data-sq="ritmin tënd">rhythm</em></h2>
+    <p class="ed-prose ed-prose--center" data-sq="Paketa mujore në reformer, trajtime spa dhe të dyja bashkë. Paguhen në studio, me para në dorë ose me kartë.">Monthly packages on the reformer, spa treatments and the two together. Paid at the studio, in cash or by card.</p>
   </div>
-</section>
-
-<section class="sec spa-band on-dark" id="spa" aria-labelledby="spa-title">
-  <div class="wrap ritual ritual--spa">
-    <figure class="ritual__fig" data-reveal-img>
-      <div class="frame"><img loading="lazy" decoding="async"
-        src="assets/img/dua-spa-room-1328.jpg"
-        srcset="assets/img/dua-spa-room-800.jpg 800w, assets/img/dua-spa-room-1328.jpg 1328w"
-        sizes="(max-width: 759px) 100vw, 56vw" width="1328" height="1744"
-        alt="A treatment room by candlelight, a therapist at work beneath a woven fan"></div>
-    </figure>
-    <div class="ritual__body">
-      <p class="ritual__label" data-reveal><b>02</b> Spa</p>
-      <h2 class="display display--md" id="spa-title" data-reveal-lines>
-        <span class="line">Your moment</span>
-        <span class="line"><em>to reset.</em></span>
-      </h2>
-      <p class="copy" data-reveal>Relaxing and deep-tissue massage, lymphatic drainage and body sculpting, in rooms kept warm, dim and quiet.</p>
-      <a class="link link--light" href="/spa" data-reveal>Explore Spa</a>
-    </div>
-  </div>
-</section>
-
-<!-- ───────────────────────────── 4. THE DUA EXPERIENCE ───────────────────────────── -->
-<section class="sec exp" id="experience">
-  <div class="wrap exp__grid">
-    <div class="exp__head">
-      <p class="eyebrow" data-reveal>The DUA experience</p>
-      <h2 class="display display--md" data-reveal-lines>
-        <span class="line">Small on purpose.</span>
-        <span class="line"><em>Personal by design.</em></span>
-      </h2>
-    </div>
-    <ol class="exp__list">
-      <li class="exp__item" data-reveal><span class="num">01</span><h3>Small group classes</h3><p>A few reformers in the room, so nobody is just a number.</p></li>
-      <li class="exp__item" data-reveal><span class="num">02</span><h3>Personal guidance</h3><p>Springs set, form corrected, every class.</p></li>
-      <li class="exp__item" data-reveal><span class="num">03</span><h3>Private and semi-private</h3><p>One to one, or with one or two people you choose.</p></li>
-      <li class="exp__item" data-reveal><span class="num">04</span><h3>A considered space</h3><p>Daylight, warm oak and quiet rooms.</p></li>
-      <li class="exp__item" data-reveal><span class="num">05</span><h3>Pilates and spa together</h3><p>Move, then recover, in the same place.</p></li>
-    </ol>
-  </div>
-</section>
-
-<!-- ───────────────────────────── 5. PRIVATE SESSIONS ─────────────────────────────
-     Private sessions are not in the booking catalogue yet, so there is no
-     price here and the way in is a message, not the booking page. -->
-<section class="sec" id="private">
   <div class="wrap">
-    <div class="private__head">
-      <div>
-        <p class="eyebrow" data-reveal>Private sessions</p>
-        <h2 class="display display--md" data-reveal-lines>
-          <span class="line">The whole hour,</span>
-          <span class="line"><em>shaped around you.</em></span>
-        </h2>
-      </div>
-      <p class="copy" data-reveal>A session built for your body and your goals, at a time agreed with your instructor.</p>
-    </div>
-    <div class="private__grid">
-      <article class="private__item" data-reveal><span class="private__ratio">1:1</span><h3>Private</h3><p>You and your instructor, with every minute given to you.</p></article>
-      <article class="private__item" data-reveal><span class="private__ratio">1:2</span><h3>Semi-private</h3><p>Train alongside a friend or partner, at your shared pace.</p></article>
-      <article class="private__item" data-reveal><span class="private__ratio">1:3</span><h3>Small private group</h3><p>Three of you, one instructor, a class of your own.</p></article>
-    </div>
-    <div class="private__foot" data-reveal>
-      <a class="btn btn--ghost" href="https://wa.me/355697104072" target="_blank" rel="noopener">Ask about private sessions</a>
-      <p>By arrangement. Message us for times and prices.</p>
-    </div>
-  </div>
-</section>
-
-<!-- ───────────────────────────── 6. MEMBERSHIPS ─────────────────────────────
-     Every package is the studio's own, entered in the admin at /app; the
-     panels ship empty and assets/js/catalog.js fills them. The offers below
-     come from the same place and are kept apart from the regular prices. -->
-<section class="sec plans" id="memberships">
-  <div class="wrap">
-    <div class="plans__head">
-      <div>
-        <p class="eyebrow" data-reveal>Memberships</p>
-        <h2 class="display display--md" data-reveal-lines>
-          <span class="line">Find your</span>
-          <span class="line"><em>DUA routine.</em></span>
-        </h2>
-      </div>
-      <p class="copy" data-reveal>Monthly packages on the reformer, spa treatments, and the two together.</p>
-    </div>
-
     <div class="tabs" role="tablist" aria-label="Kinds of package" hidden>
       <button class="tab is-on" type="button" role="tab" id="tab-pilates" aria-controls="panel-pilates" aria-selected="true">Pilates</button>
       <button class="tab" type="button" role="tab" id="tab-spa" aria-controls="panel-spa" aria-selected="false">Spa</button>
       <button class="tab" type="button" role="tab" id="tab-combo" aria-controls="panel-combo" aria-selected="false">Pilates + Spa</button>
     </div>
-
     <div class="panel" id="panel-pilates" role="tabpanel" aria-labelledby="tab-pilates" hidden></div>
-
     <div class="panel" id="panel-spa" role="tabpanel" aria-labelledby="tab-spa" hidden>
       <p class="panel__lede">Single treatments and series. Descriptions and the full menu are on the <a href="/spa">spa page</a>.</p>
     </div>
-
     <div class="panel" id="panel-combo" role="tabpanel" aria-labelledby="tab-combo" hidden>
       <p class="panel__lede">Reformer classes and spa treatments in one package.</p>
     </div>
-
     <p class="plans__soon" id="plans-soon">Packages are loading. If they do not appear, message us and we will send them to you.</p>
-
     <div class="offers" hidden>
       <div class="offers__head">
         <p class="eyebrow">Current offers</p>
@@ -449,187 +328,60 @@
       </div>
       <div class="offers__grid" id="offers"></div>
     </div>
-  </div>
-</section>
-
-<!-- ───────────────────────────── 6a. WHICH ONE ─────────────────────────────
-     Three or four questions that name one of the packages above. Hidden
-     without JavaScript, and until there are packages to point at. -->
-<section class="which" id="which" hidden>
-  <div class="which__inner">
-    <div class="which__intro">
-      <p class="eyebrow">Not sure?</p>
-      <h2 class="display display--sm">Which one <em>is yours?</em></h2>
-      <p class="which__lede">Three or four questions. Nothing is saved and nothing is sent — the answer is one of the packages above.</p>
-    </div>
-    <div class="quiz" id="quiz"></div>
-  </div>
-</section>
-
-<!-- ───────────────────────────── 7. THE DUA RITUAL ───────────────────────────── -->
-<section class="sec ritual-x on-dark" id="ritual">
-  <div class="wrap ritual-x__grid">
-    <figure class="ritual-x__fig" data-reveal-img>
-      <div class="frame"><img loading="lazy" decoding="async"
-        src="assets/img/dua-reformer-evening-900.jpg"
-        srcset="assets/img/dua-reformer-evening-900.jpg 900w, assets/img/dua-reformer-evening-1500.jpg 1500w"
-        sizes="(max-width: 759px) 100vw, 40vw" width="1500" height="2000"
-        alt="Reformers in a row in the evening, a warm light along the curtains"></div>
-    </figure>
-    <div class="ritual-x__body">
-      <p class="eyebrow eyebrow--light" data-reveal>The DUA ritual</p>
-      <h2 class="display" data-reveal-lines>
-        <span class="line">Move. Restore.</span>
-        <span class="line"><em>Repeat.</em></span>
-      </h2>
-      <p class="copy" data-reveal>A class on the reformer, then a treatment down the hall. Strength and recovery in one visit, without crossing the city in between.</p>
-      <ol class="ritual-x__steps" data-reveal>
-        <li><b>Move</b><span>Fifty minutes on the reformer.</span></li>
-        <li><b>Restore</b><span>A massage while the work settles.</span></li>
-        <li><b>Repeat</b><span>A week with room for both.</span></li>
-      </ol>
-      <div class="ritual-x__cta" data-reveal>
-        <a class="btn btn--light" href="#memberships" data-open-tab="tab-pilates">See the packages</a>
-        <a class="link link--light" href="/spa">The spa menu</a>
-      </div>
+    <div class="ed-center">
+      <a class="ed-btn" href="/book" data-sq="Shiko orarin dhe rezervo">See the timetable and book</a>
     </div>
   </div>
 </section>
 
-<!-- ───────────────────────────── SCHEDULE ─────────────────────────────
-     The ordinary week, read from the studio's weekly schedule in the admin
-     (assets/js/timetable.js). The opening hours are always there. -->
-<section class="sec tt" id="schedule">
-  <div class="wrap">
-    <div class="tt__head">
-      <div>
-        <p class="eyebrow" data-reveal>The week</p>
-        <h2 class="display display--md" data-reveal-lines>
-          <span class="line" data-sq="Nga e hëna">Monday</span>
-          <span class="line"><em>to Saturday.</em></span>
-        </h2>
-        <p class="tt__lede" data-reveal>Every class is fifty minutes and starts on the hour.</p>
-      </div>
-      <aside class="hours" data-reveal>
-        <p class="hours__label">Opening hours</p>
-        <p class="hours__time">07:00 – 21:00</p>
-        <p class="hours__days">Monday – Saturday</p>
-        <p class="hours__closed">Closed on Sunday</p>
-        <a class="btn" href="/book">Book your class</a>
-      </aside>
-    </div>
-    <div class="tt__app" id="timetable" hidden></div>
+<!-- ───────────────────────────── 6. VISIT + QUESTIONS ───────────────────────────── -->
+<section class="ed-sec ed-visit" id="find">
+  <div class="ed-head">
+    <p class="ed-label" data-sq="Na vizito">Visit</p>
+    <h2 class="ed-title"><span data-sq="Eja në">Come by</span> <em class="ed-script" data-sq="studio">the studio</em></h2>
   </div>
-</section>
-
-<!-- ───────────────────────────── QUESTIONS ─────────────────────────────
-     For the person typing "pilates tirana" into a search box. Plain
-     answers, nothing invented. -->
-<section class="sec faq" id="questions">
-  <div class="wrap faq__grid">
-    <div class="faq__head">
-      <p class="eyebrow" data-reveal>Questions</p>
-      <h2 class="display display--md" data-reveal-lines>
-        <span class="line">Before your</span>
-        <span class="line"><em>first class.</em></span>
-      </h2>
-    </div>
-    <dl class="faq__list">
-      <div class="faq__item" data-reveal>
-        <dt>What is reformer Pilates?</dt>
-        <dd>A Pilates class on a sprung carriage. The springs carry part of your weight and give you something to work against, so the movement stays controlled and low impact.</dd>
-      </div>
-      <div class="faq__item" data-reveal>
-        <dt>Do I need experience?</dt>
-        <dd>No. The groups are small, and the instructor sets your springs, shows you the reformer and corrects your position throughout.</dd>
-      </div>
-      <div class="faq__item" data-reveal>
-        <dt>How long is a class?</dt>
-        <dd>Fifty minutes.</dd>
-      </div>
-      <div class="faq__item" data-reveal>
-        <dt>How do I book?</dt>
-        <dd>Get your package at the studio or on WhatsApp and you receive a DUA code. With your email and that code, book your classes online or in the app; each booking shows until when cancelling is free.</dd>
-      </div>
-      <div class="faq__item" data-reveal>
-        <dt>What does the spa offer?</dt>
-        <dd>Relaxing and deep-tissue massage, lymphatic drainage, body sculpting and neck-and-shoulder treatments, from 30 to 90 minutes. The full menu is on the <a href="/spa">spa page</a>.</dd>
-      </div>
-      <div class="faq__item" data-reveal>
-        <dt>Where in Tirana are you?</dt>
-        <dd>The map is just below; tap it and Google Maps takes you to the door. We are open Monday to Saturday, 07:00 to 21:00.</dd>
-      </div>
+  <div class="ed-visit__grid">
+    <dl class="ed-facts ed-facts--col">
+      <div><dt data-sq="Ku">Where</dt><dd>DUA Pilates &amp; SPA<br><span data-sq="Tiranë, Shqipëri">Tirana, Albania</span></dd></div>
+      <div><dt data-sq="Hapur">Open</dt><dd><span data-sq="E hënë – e shtunë, 07:00 – 21:00">Monday – Saturday, 07:00 – 21:00</span><br><span data-sq="Të dielën mbyllur">Closed on Sunday</span></dd></div>
+      <div><dt data-sq="Telefon ose WhatsApp">Phone or WhatsApp</dt><dd><a href="tel:+355697104072">069 710 4072</a></dd></div>
+      <div><dt>Instagram</dt><dd><a href="https://instagram.com/dua_pilates_spa" target="_blank" rel="noopener">@dua_pilates_spa</a></dd></div>
     </dl>
-  </div>
-</section>
-
-<!-- ───────────────────────────── 8. VISIT ─────────────────────────────
-     The map loads lazily, and only from Google (the one frame the
-     Content-Security-Policy allows). -->
-<section class="sec" id="find">
-  <div class="wrap find__grid">
-    <div class="find__text">
-      <p class="eyebrow" data-reveal>Visit</p>
-      <h2 class="display display--md" data-reveal-lines>
-        <span class="line">Come by</span>
-        <span class="line"><em>the studio.</em></span>
-      </h2>
-      <dl class="find__facts" data-reveal>
-        <div><dt>Where</dt><dd>DUA Pilates &amp; SPA<br>Tirana, Albania</dd></div>
-        <div><dt>Open</dt><dd>Monday – Saturday, 07:00 – 21:00<br>Closed on Sunday</dd></div>
-        <div><dt>Call or write</dt><dd><a href="tel:+355697104072">069 710 4072</a></dd></div>
-        <div><dt>Instagram</dt><dd><a href="https://instagram.com/dua_pilates_spa" target="_blank" rel="noopener">@dua_pilates_spa</a></dd></div>
-      </dl>
-      <div class="find__cta" data-reveal>
-        <a class="btn" href="/book">Book your class</a>
-        <a class="link" href="https://www.google.com/maps/dir/?api=1&amp;destination=41.3189818,19.8029521" target="_blank" rel="noopener">Get directions</a>
-      </div>
-    </div>
-    <div class="find__map" data-reveal>
+    <div class="ed-visit__map">
       <iframe title="Map: DUA Pilates &amp; SPA, Tirana" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
               src="https://www.google.com/maps/embed?origin=mfe&amp;pb=!1m3!2m1!1sDUA+Pilates+%26+SPA,+41.3189818,19.8029521!6i17"></iframe>
+      <a class="ed-link" href="https://www.google.com/maps/dir/?api=1&amp;destination=41.3189818,19.8029521" target="_blank" rel="noopener" data-sq="Merr udhëzimet">Get directions</a>
     </div>
+  </div>
+
+  <div class="ed-faq" id="questions">
+    <h3 class="ed-label" data-sq="Para klasës së parë">Before your first class</h3>
+    <details><summary data-sq="Më duhet përvojë?">Do I need experience?</summary>
+      <p class="ed-prose ed-prose--sm" data-sq="Jo. Grupet janë të vogla dhe instruktorja të rregullon sustat, të tregon reformerin dhe të korrigjon pozicionin gjatë gjithë klasës.">No. The groups are small, and the instructor sets your springs, shows you the reformer and corrects your position throughout.</p></details>
+    <details><summary data-sq="Çfarë është reformer Pilates?">What is reformer Pilates?</summary>
+      <p class="ed-prose ed-prose--sm" data-sq="Pilates mbi një karrocë me susta. Sustat mbajnë një pjesë të peshës sate dhe të japin rezistencë, kështu lëvizja mbetet e kontrolluar dhe pa ndikim të fortë në nyje.">A Pilates class on a sprung carriage. The springs carry part of your weight and give you something to work against, so the movement stays controlled and low impact.</p></details>
+    <details><summary data-sq="Si rezervoj?">How do I book?</summary>
+      <p class="ed-prose ed-prose--sm" data-sq="Merr paketën në studio ose në WhatsApp dhe merr një kod DUA. Me email-in dhe kodin rezervon klasat online ose në aplikacion. Mund të rezervosh edhe një klasë të vetme pa paketë.">Get your package at the studio or on WhatsApp and you receive a DUA code. With your email and that code, book online or in the app. You can also book a single class without a package.</p></details>
   </div>
 </section>
 
 </main>
 
-<!-- ───────────────────────────── 9. FOOTER ───────────────────────────── -->
-<footer class="foot">
-  <div class="foot__grid">
-    <div class="foot__brand">
-      <span class="foot__logo" role="img" aria-label="DUA Pilates Studio + Spa">DUA</span>
-      <p class="foot__tag">Because I want to.</p>
-      <p>Reformer Pilates &amp; Spa · Tirana</p>
-    </div>
-    <div>
-      <h4>Studio</h4>
-      <ul>
-        <li><a href="#reformer">Reformer</a></li>
-        <li><a href="/spa">Spa</a></li>
-        <li><a href="#private">Private sessions</a></li>
-        <li><a href="#memberships">Memberships</a></li>
-        <li><a href="/book">Book</a></li>
-      </ul>
-    </div>
-    <div>
-      <h4>Hours</h4>
-      <p>Monday – Saturday<br>07:00 – 21:00<br>Closed on Sunday</p>
-    </div>
-    <div>
-      <h4>Contact</h4>
-      <ul>
-        <li><a href="tel:+355697104072">069 710 4072</a></li>
-        <li><a href="https://wa.me/355697104072" target="_blank" rel="noopener">WhatsApp</a></li>
-        <li><a href="https://instagram.com/dua_pilates_spa" target="_blank" rel="noopener">@dua_pilates_spa</a></li>
-        <li><a href="https://maps.app.goo.gl/ZgSE4StSHpC8HcZr6" target="_blank" rel="noopener">Open in Google Maps</a></li>
-      </ul>
-    </div>
-  </div>
-  <div class="foot__base">
+<!-- ───────────────────────────── FOOTER ───────────────────────────── -->
+<footer class="ed-foot">
+  <p class="ed-mark ed-mark--foot" aria-label="DUA Pilates &amp; Spa"><span class="ed-mark__caps">DUA</span><span class="ed-mark__script">Pilates &amp; Spa</span></p>
+  <nav class="ed-foot__links" aria-label="Footer">
+    <a href="/book" data-sq="Rezervo">Book</a>
+    <a href="/spa" data-sq="Spa">Spa</a>
+    <a href="#memberships" data-sq="Abonimet">Memberships</a>
+    <a href="https://wa.me/355697104072" target="_blank" rel="noopener">WhatsApp</a>
+    <a href="https://instagram.com/dua_pilates_spa" target="_blank" rel="noopener">Instagram</a>
+  </nav>
+  <p class="ed-foot__base">
     <span>© 2026 DUA Pilates Studio + Spa, Tiranë</span>
-    <span class="foot__links"><a href="#questions">Questions</a> <a href="/privacy-policy">Privacy Policy</a> <a href="/delete-account">Delete account</a> <a href="#top">Back to top</a></span>
-  </div>
+    <a href="/privacy-policy" data-sq="Politika e privatësisë">Privacy Policy</a>
+    <a href="/delete-account" data-sq="Fshi llogarinë">Delete account</a>
+  </p>
 </footer>
 
 <!-- ───────────────────────────── WHATSAPP ───────────────────────────── -->
@@ -651,14 +403,12 @@
   </button>
 </div>
 
+
 <script src="assets/js/main.js"></script>
 <script src="assets/js/catalog.js"></script>
-<script src="assets/js/timetable.js"></script>
 <script src="assets/js/tabs.js"></script>
-<script src="assets/js/quiz.js"></script>
 <script src="assets/js/whatsapp.js"></script>
 <script src="assets/js/tour.js"></script>
-<script src="assets/js/blackfriday.js"></script>
 <script src="assets/js/i18n.js"></script>
 </body>
 </html>
