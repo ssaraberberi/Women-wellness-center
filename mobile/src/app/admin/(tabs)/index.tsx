@@ -1,9 +1,12 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { Badge, Card, ErrorState, Gap, IconButton, ListRow, Notice, Row, Screen, Section, Segmented, SkeletonList, Stat, Text } from '@/components/ui';
+import { FinanceCards } from '@/components/FinanceCards';
+import { MonthPicker } from '@/components/MonthPicker';
 import { api } from '@/lib/api';
+import { currentMonth } from '@/lib/finance';
 import { useAuth } from '@/lib/auth-store';
 import { SPA_ENABLED } from '@/lib/features';
 import { lek, time } from '@/lib/format';
@@ -23,15 +26,17 @@ interface Dash {
 
 export default function AdminDashboard() {
   const router = useRouter();
+  const qc = useQueryClient();
   const { t } = useT();
   const first = useAuth((s) => s.me?.profile?.firstName ?? '');
   const [period, setPeriod] = useState<'day' | 'week' | 'month'>('day');
+  const [month, setMonth] = useState(currentMonth());
   const q = useQuery({ queryKey: ['admin-dash', period], queryFn: () => api<Dash>('GET', `/admin/dashboard?period=${period}`), refetchInterval: 60_000 });
   const unread = useQuery({ queryKey: ['notifications'], queryFn: () => api<{ unread: number }>('GET', '/me/notifications?limit=1') });
   const d = q.data;
 
   return (
-    <Screen refreshing={q.isRefetching} onRefresh={() => void q.refetch()}>
+    <Screen refreshing={q.isRefetching} onRefresh={() => { void q.refetch(); void qc.invalidateQueries({ queryKey: ['finance'] }); }}>
       <Row style={{ justifyContent: 'space-between', paddingTop: space.md }}>
         <View style={{ flex: 1 }}>
           <Text variant="title">{t('hello', { name: first })}</Text>
@@ -39,7 +44,10 @@ export default function AdminDashboard() {
         </View>
         <IconButton name="bell" label={t('notifications')} badge={unread.data?.unread} onPress={() => router.push('/admin/notifications')} />
       </Row>
-      <Gap h={space.md} />
+      <Section title={t('finance')} action={<MonthPicker value={month} onChange={setMonth} />}>
+        <FinanceCards month={month} />
+      </Section>
+      <Gap h={space.lg} />
       <Segmented options={[{ value: 'day', label: t('day') }, { value: 'week', label: t('week') }, { value: 'month', label: t('month') }]} value={period} onChange={setPeriod} />
       <Gap h={space.md} />
       {q.isPending ? (

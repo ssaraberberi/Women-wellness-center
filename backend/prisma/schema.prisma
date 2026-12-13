@@ -113,6 +113,7 @@ model StaffProfile {
   sessions              ClassSession[]
   templates             ClassScheduleTemplate[]
   timetableAssignments  TimetableAssignment[]
+  payouts               StaffPayout[]
   appointments          SpaAppointment[]         @relation("TherapistAppointments")
 
   @@map("staff_profiles")
@@ -902,6 +903,30 @@ model Payment {
 
   @@index([status, createdAt])
   @@map("payments")
+}
+
+// Money the studio paid to an instructor or therapist. Written by the admin by
+// hand; profit for a month is the month's takings less these.
+enum PayoutMethod {
+  CASH
+  BANK
+}
+
+model StaffPayout {
+  id          String       @id @default(uuid()) @db.Uuid
+  staffId     String       @map("staff_id") @db.Uuid
+  amount      Int
+  paidOn      DateTime     @map("paid_on") @db.Date
+  method      PayoutMethod @default(CASH)
+  note        String?
+  createdById String       @map("created_by_id") @db.Uuid
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  staff       StaffProfile @relation(fields: [staffId], references: [userId])
+
+  @@index([paidOn])
+  @@index([staffId, paidOn])
+  @@map("staff_payouts")
 }
 
 model Refund {

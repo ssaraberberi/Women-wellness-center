@@ -1,0 +1,47 @@
+import { tirane } from '@/lib/format';
+
+export interface FinanceSummary {
+  month: string;
+  revenue: { gross: number; refunded: number; net: number; count: number; byMethod: Record<string, number> };
+  payouts: { total: number; count: number; byStaff: { staffId: string; staff: string; total: number; count: number }[] };
+  profit: number;
+}
+
+export interface RevenueLine {
+  kind: 'PAYMENT' | 'REFUND';
+  id: string;
+  at: string;
+  amount: number;
+  method: string;
+  clientId: string;
+  client: string;
+  product: string | null;
+  classAt: string | null;
+  reference: string;
+  note: string | null;
+  recordedBy: string | null;
+}
+
+export interface PayoutLine {
+  id: string;
+  staffId: string;
+  staff: string;
+  role: 'INSTRUCTOR' | 'THERAPIST' | 'BOTH';
+  amount: number;
+  paidOn: string;
+  method: 'CASH' | 'BANK';
+  note: string | null;
+  recordedBy: string | null;
+}
+
+/** "2026-12" for the studio's current month. */
+export const currentMonth = () => tirane(new Date()).iso.slice(0, 7);
+
+/** This month and the 23 before it, newest first. */
+export function recentMonths(n = 24) {
+  const [y, m] = currentMonth().split('-').map(Number);
+  return Array.from({ length: n }, (_, i) => {
+    const d = new Date(Date.UTC(y, m - 1 - i, 1));
+    return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+  });
+}

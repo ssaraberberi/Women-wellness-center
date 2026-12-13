@@ -9,6 +9,7 @@ import { space } from '@/theme';
 const LINKS: { icon: IconName; key: TKey; href: Href }[] = [
   { icon: 'credit-card', key: 'orders', href: '/admin/orders' },
   { icon: 'dollar-sign', key: 'payments', href: '/admin/payments' },
+  { icon: 'pie-chart', key: 'finance', href: '/admin/finance' },
   { icon: 'package', key: 'products', href: '/admin/products' },
   { icon: 'gift', key: 'offersAdmin', href: '/admin/offers' },
   { icon: 'trending-up', key: 'analytics', href: '/admin/analytics' },

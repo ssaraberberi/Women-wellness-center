@@ -13,6 +13,7 @@ import { clientRoutes } from './routes/client.js';
 import { staffRoutes } from './routes/staff.js';
 import { calendarRoutes } from './routes/calendar.js';
 import { adminOpsRoutes } from './routes/admin-ops.js';
+import { adminFinanceRoutes } from './routes/admin-finance.js';
 import { adminPeopleRoutes } from './routes/admin-people.js';
 import { adminCommerceRoutes } from './routes/admin-commerce.js';
 import { publicRoutes } from './routes/public.js';
@@ -74,6 +75,7 @@ export async function buildApp(opts: { logger?: boolean } = {}) {
   await app.register(staffRoutes);
   await app.register(calendarRoutes);
   await app.register(adminOpsRoutes);
+  await app.register(adminFinanceRoutes);
   await app.register(adminPeopleRoutes);
   await app.register(adminCommerceRoutes);
   await app.register(publicRoutes);
