@@ -32,6 +32,9 @@ export interface PayoutLine {
   method: 'CASH' | 'BANK';
   note: string | null;
   recordedBy: string | null;
+  auto: boolean;
+  classAt: string | null;
+  className: string | null;
 }
 
 /** "2026-12" for the studio's current month. */

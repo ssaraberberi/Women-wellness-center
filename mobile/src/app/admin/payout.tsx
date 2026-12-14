@@ -60,7 +60,7 @@ export default function PayoutForm() {
 
   const submit = () => {
     if (!staffId) return setError(t('pickStaff'));
-    if (!Number(amount)) return setError(t('badAmount'));
+    if (amount === '' || (!p?.auto && !Number(amount))) return setError(t('badAmount'));
     if (!/^\d{4}-\d{2}-\d{2}$/.test(paidOn)) return setError(t('badDate'));
     setError(null);
     save.mutate();
@@ -90,7 +90,8 @@ export default function PayoutForm() {
           <Field label={t('payoutNote')} value={note} onChangeText={setNote} maxLength={300} />
           {error ? <Notice tone="danger" icon="alert-circle" text={error} /> : null}
           <Button title={t('save')} onPress={submit} loading={save.isPending} />
-          {id ? (
+          {p?.auto ? <Notice text={t('autoPayNote')} /> : null}
+          {id && !p?.auto ? (
             <Button
               variant="ghost"
               title={t('deletePayout')}

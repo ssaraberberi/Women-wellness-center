@@ -83,7 +83,7 @@ async function payouts(month: string) {
   const r = monthRange(month);
   const rows = await prisma.staffPayout.findMany({
     where: { paidOn: { gte: r.dayFrom, lt: r.dayTo } },
-    include: { staff: { include: { user: { include: { profile: true } } } } },
+    include: { staff: { include: { user: { include: { profile: true } } } }, session: { include: { classType: true } } },
     orderBy: [{ paidOn: 'desc' }, { createdAt: 'desc' }],
   });
   const names = await nameOf(rows.map((p) => p.createdById));
@@ -96,7 +96,11 @@ async function payouts(month: string) {
     paidOn: fromDbDate(p.paidOn),
     method: p.method,
     note: p.note,
-    recordedBy: names.get(p.createdById) ?? null,
+    recordedBy: p.createdById ? (names.get(p.createdById) ?? null) : null,
+    // Added by the app for a class; it carries the class.
+    auto: !!p.sessionId,
+    classAt: p.session?.startsAt ?? null,
+    className: p.session?.classType.name ?? null,
     createdAt: p.createdAt,
   }));
   const byStaff = new Map<string, { staffId: string; staff: string; total: number; count: number }>();
@@ -111,7 +115,7 @@ async function payouts(month: string) {
 
 const payoutBody = z.object({
   staffId: z.uuid(),
-  amount: z.number().int().min(1).max(10_000_000),
+  amount: z.number().int().min(0).max(10_000_000),
   paidOn: zDate,
   method: z.enum(['CASH', 'BANK']).default('CASH'),
   note: z.string().trim().max(300).optional(),
@@ -155,6 +159,8 @@ export async function adminFinanceRoutes(app: FastifyInstance) {
   route(app, { method: 'DELETE', url: '/admin/payouts/:id', access: [...ADMIN], summary: 'Delete a recorded staff payout', tags: ['admin-finance'], params: zIdParams }, async ({ params, user }) => {
     const before = await prisma.staffPayout.findUnique({ where: { id: params.id } });
     if (!before) throw E.notFound('Payout');
+    // The app would add it again after the next check; change its amount instead (0 if she was not paid).
+    if (before.sessionId) throw E.conflict('AUTO_PAYOUT', 'This payment comes from a class; change its amount instead');
     await prisma.staffPayout.delete({ where: { id: params.id } });
     await audit(prisma, user.id, 'payout.delete', 'staff_payout', params.id, { ...before, paidOn: fromDbDate(before.paidOn) } as never);
     return { ok: true };

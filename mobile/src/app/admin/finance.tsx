@@ -115,7 +115,10 @@ function Payouts({ month }: { month: string }) {
                 <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
                   <View style={{ flex: 1 }}>
                     <Text variant="heading">{l.staff}</Text>
-                    <Text variant="small">{dateShort(l.paidOn, lang)} · {tEnum(l.method)}{l.note ? ` · ${l.note}` : ''}</Text>
+                    <Text variant="small">
+                      {l.auto && l.classAt ? `${t('autoPay')} · ${l.className ?? ''} ${whenShort(l.classAt, lang)}` : `${dateShort(l.paidOn, lang)} · ${tEnum(l.method)}`}
+                      {l.note ? ` · ${l.note}` : ''}
+                    </Text>
                     {l.recordedBy ? <Text variant="caption">{t('recordedBy', { name: l.recordedBy })}</Text> : null}
                   </View>
                   <Text variant="heading">{lek(l.amount)}</Text>

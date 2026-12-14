@@ -541,6 +541,7 @@ export async function adminOpsRoutes(app: FastifyInstance) {
           reminderHoursBefore: z.number().int().min(1).max(72),
           expiryReminderDays: z.number().int().min(1).max(30),
           scheduleHorizonDays: z.number().int().min(7).max(180),
+          classPay: z.number().int().min(0).max(1_000_000),
         })
         .partial(),
     },

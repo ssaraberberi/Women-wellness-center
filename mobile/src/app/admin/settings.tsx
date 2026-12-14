@@ -8,7 +8,7 @@ import { errorText, useT, type TKey } from '@/lib/i18n';
 import { space } from '@/theme';
 
 type S = Record<string, any>;
-const NUMBERS: TKey[] = ['freeCancelHours', 'bookingWindowDays', 'waitlistOfferMinutes', 'spaFreeCancelHours'];
+const NUMBERS: TKey[] = ['freeCancelHours', 'bookingWindowDays', 'waitlistOfferMinutes', 'spaFreeCancelHours', 'classPay'];
 const MORE: [string, string][] = [
   ['bookingCutoffMin', 'Booking cut-off (min before)'],
   ['defaultClassCapacity', 'Default class capacity'],

@@ -640,6 +640,10 @@ const dict = {
   badDate: ['Data duhet si VVVV-MM-DD.', 'The date must be YYYY-MM-DD.'],
   BANK: ['Bankë', 'Bank'],
   REFUND_LINE: ['Rimbursim', 'Refund'],
+  autoPay: ['Automatike', 'Automatic'],
+  autoPayNote: ['Kjo pagesë u shtua vetë pas klasës. Mund t’i ndryshosh shumën (0 nëse nuk u pagua), por jo ta fshish.', 'The app added this after the class. You can change the amount (0 if it was not paid), but not delete it.'],
+  classPay: ['Pagesa për klasë (L)', 'Pay per class (L)'],
+  AUTO_PAYOUT: ['Kjo pagesë vjen nga një klasë: ndrysho shumën në vend që ta fshish.', 'This payment comes from a class: change its amount instead.'],
 } satisfies Record<string, [string, string]>;
 
 export type TKey = keyof typeof dict;

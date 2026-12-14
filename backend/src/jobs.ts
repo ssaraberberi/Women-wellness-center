@@ -4,6 +4,7 @@ import { addMinutes, formatStudio } from './lib/time.js';
 import { deliverPending } from './services/notify.js';
 import { expireWaitlistOffers, whenText } from './services/booking.js';
 import { generateSessions } from './services/schedule.js';
+import { accrueClassPay } from './services/class-pay.js';
 import { notify } from './services/notify.js';
 
 /**
@@ -124,6 +125,8 @@ export function startWorker(log: { info: (o: object, m?: string) => void; error:
     { name: 'reminders', everyMs: 60_000, run: sendReminders },
     { name: 'generate-sessions', everyMs: 60 * 60_000, run: () => generateSessions() },
     { name: 'housekeeping', everyMs: 15 * 60_000, run: housekeeping },
+    // An instructor's pay for a class, once the class is over.
+    { name: 'class-pay', everyMs: 5 * 60_000, run: () => accrueClassPay() },
   ];
   const tick = async () => {
     const now = Date.now();

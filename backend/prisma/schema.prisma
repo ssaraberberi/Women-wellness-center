@@ -282,6 +282,7 @@ model ClassSession {
   instructor StaffProfile?          @relation(fields: [instructorId], references: [userId])
   bookings   ClassBooking[]
   waitlist   ClassWaitlist[]
+  payout     StaffPayout?
 
   @@unique([templateId, startsAt])
   @@index([startsAt])
@@ -913,16 +914,20 @@ enum PayoutMethod {
 }
 
 model StaffPayout {
-  id          String       @id @default(uuid()) @db.Uuid
-  staffId     String       @map("staff_id") @db.Uuid
+  id          String        @id @default(uuid()) @db.Uuid
+  staffId     String        @map("staff_id") @db.Uuid
   amount      Int
-  paidOn      DateTime     @map("paid_on") @db.Date
-  method      PayoutMethod @default(CASH)
+  paidOn      DateTime      @map("paid_on") @db.Date
+  method      PayoutMethod  @default(CASH)
   note        String?
-  createdById String       @map("created_by_id") @db.Uuid
-  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
-  staff       StaffProfile @relation(fields: [staffId], references: [userId])
+  // Null for the pay the app adds by itself after a class.
+  createdById String?       @map("created_by_id") @db.Uuid
+  // Set when the app added it for this class (one per class).
+  sessionId   String?       @unique @map("session_id") @db.Uuid
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  staff       StaffProfile  @relation(fields: [staffId], references: [userId])
+  session     ClassSession? @relation(fields: [sessionId], references: [id])
 
   @@index([paidOn])
   @@index([staffId, paidOn])
@@ -1101,6 +1106,9 @@ model StudioSettings {
   reminderHoursBefore   Int      @default(12) @map("reminder_hours_before")
   expiryReminderDays    Int      @default(5) @map("expiry_reminder_days")
   scheduleHorizonDays   Int      @default(60) @map("schedule_horizon_days")
+  // What an instructor earns for a class that had bookings; the app records it
+  // as a staff payment once the class is over. 0 switches it off.
+  classPay              Int      @default(1500) @map("class_pay")
   updatedAt             DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@map("studio_settings")
