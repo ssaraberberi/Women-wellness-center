@@ -1,27 +1,50 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://dua-pilates.com/</loc>
-    <lastmod>2026-11-10</lastmod>
-    <changefreq>weekly</changefreq>
+    <xhtml:link rel="alternate" hreflang="sq" href="https://dua-pilates.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dua-pilates.com/en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dua-pilates.com/"/>
+    <lastmod>2026-12-14</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>https://dua-pilates.com/en</loc>
+    <xhtml:link rel="alternate" hreflang="sq" href="https://dua-pilates.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dua-pilates.com/en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dua-pilates.com/"/>
+    <lastmod>2026-12-14</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://dua-pilates.com/spa</loc>
-    <lastmod>2026-11-10</lastmod>
-    <changefreq>weekly</changefreq>
+    <xhtml:link rel="alternate" hreflang="sq" href="https://dua-pilates.com/spa"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dua-pilates.com/en/spa"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dua-pilates.com/spa"/>
+    <lastmod>2026-12-14</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://dua-pilates.com/en/spa</loc>
+    <xhtml:link rel="alternate" hreflang="sq" href="https://dua-pilates.com/spa"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dua-pilates.com/en/spa"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dua-pilates.com/spa"/>
+    <lastmod>2026-12-14</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://dua-pilates.com/book</loc>
+    <lastmod>2026-12-14</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://dua-pilates.com/privacy-policy</loc>
     <lastmod>2026-10-25</lastmod>
-    <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://dua-pilates.com/delete-account</loc>
     <lastmod>2026-10-25</lastmod>
-    <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
 </urlset>

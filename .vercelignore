@@ -12,3 +12,10 @@ server/
 scripts/
 .env
 .env.example
+#
+# src/ holds the pages as written (English, translated in the browser);
+# tools/build-pages.cjs turns them into the Albanian pages at / and the
+# English ones under /en/, which is what is served. The sources would be
+# duplicate pages for Google, so they are not uploaded.
+src/
+tools/

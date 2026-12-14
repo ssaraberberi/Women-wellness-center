@@ -908,7 +908,14 @@
     apply(b.getAttribute('data-lang'));
   });
 
+  /* The served pages are already in their language (tools/build-pages.cjs):
+     / and /spa in Albanian, /en and /en/spa in English, and the switch is a
+     link between them. So the page says which language it is; what is left
+     to translate is what the scripts draw in English after load. A page
+     still written in English with no twin (lang="en" and no hreflang) keeps
+     the old behaviour: Albanian unless the visitor chose English. */
+  var twin = document.head.querySelector('link[rel="alternate"][hreflang="en"]');
   var saved = null;
   try { saved = localStorage.getItem('dua-lang'); } catch (e) { }
-  apply(saved === 'en' ? 'en' : 'sq');   // Albanian is the default
+  apply(twin ? (document.documentElement.lang === 'en' ? 'en' : 'sq') : (saved === 'en' ? 'en' : 'sq'));
 })();
