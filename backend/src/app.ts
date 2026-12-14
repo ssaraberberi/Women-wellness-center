@@ -1,6 +1,7 @@
 import Fastify, { type FastifyError } from 'fastify';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
+import compress from '@fastify/compress';
 import rateLimit from '@fastify/rate-limit';
 import swagger from '@fastify/swagger';
 import swaggerUi from '@fastify/swagger-ui';
@@ -35,6 +36,8 @@ export async function buildApp(opts: { logger?: boolean } = {}) {
   app.setValidatorCompiler(() => () => true);
 
   await app.register(helmet, { contentSecurityPolicy: false });
+  // Gzip/brotli for JSON: the 30-day timetable is ~200 KB raw, ~15 KB compressed.
+  await app.register(compress, { global: true, threshold: 1024 });
   // The web app at dua-pilates.com/app calls the API from the browser; phones need no CORS.
   await app.register(cors, {
     origin: env.CORS_ORIGINS ? env.CORS_ORIGINS.split(',').map((s) => s.trim()) : false,
