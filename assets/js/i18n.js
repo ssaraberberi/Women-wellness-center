@@ -494,8 +494,8 @@
     'How long is a class?': 'Sa zgjat një klasë?',
     'Fifty minutes.': 'Pesëdhjetë minuta.',
     'Where in Tirana are you?': 'Ku ndodheni në Tiranë?',
-    'The map is just below — tap it and Google Maps takes you to the door. We are open Monday to Saturday, 07:00 to 21:00.':
-      'Harta është pak më poshtë — prek atë dhe Google Maps të çon deri te dera. Jemi hapur nga e hëna në të shtunë, 07:00 deri 21:00.',
+    'The map is just below — tap it and Google Maps takes you to the door. We are open Monday to Saturday, 07:00 to 21:00, and on Sunday for spa massages only.':
+      'Harta është pak më poshtë — prek atë dhe Google Maps të çon deri te dera. Jemi hapur nga e hëna në të shtunë, 07:00 deri 21:00, dhe të dielën vetëm për masazhe spa.',
 
     /* ---- timetable ---- */
     'Timetable,': 'Orari,',
@@ -505,7 +505,7 @@
     'Opening hours': 'Orari i hapjes',
     'Monday – Saturday': 'E hënë – e shtunë',
     'Monday – Saturday, 07:00 – 21:00': 'E hënë – e shtunë, 07:00 – 21:00',
-    'Closed on Sunday': 'Të dielën mbyllur',
+    'Sunday: spa massages only, by appointment': 'E diel: vetëm masazhe spa, me rezervim',
     'Closed': 'Mbyllur',
     'Monday': 'E hënë', 'Tuesday': 'E martë', 'Wednesday': 'E mërkurë', 'Thursday': 'E enjte',
     'Friday': 'E premte', 'Saturday': 'E shtunë', 'Sunday': 'E diel',
@@ -673,8 +673,8 @@
       'Çmimet në lekë. Na shkruaj për të rezervuar, ose rezervo online nga paketa që ke.',
     'Relaxing and deep-tissue massage, lymphatic drainage, body sculpting and neck-and-shoulder treatments, from 30 to 90 minutes. The full menu is on the':
       'Masazh relaksues dhe i thellë, drenazh limfatik, sculpt trupi dhe trajtime për qafën e shpatullat, nga 30 deri në 90 minuta. Menuja e plotë është te',
-    'The map is just below; tap it and Google Maps takes you to the door. We are open Monday to Saturday, 07:00 to 21:00.':
-      'Harta është pak më poshtë; prek atë dhe Google Maps të çon te dera. Jemi hapur nga e hëna në të shtunë, 07:00 deri 21:00.',
+    'The map is just below; tap it and Google Maps takes you to the door. We are open Monday to Saturday, 07:00 to 21:00, and on Sunday for spa massages only.':
+      'Harta është pak më poshtë; prek atë dhe Google Maps të çon te dera. Jemi hapur nga e hëna në të shtunë, 07:00 deri 21:00, dhe të dielën vetëm për masazhe spa.',
     'Instagram': 'Instagram',
     'Because I want to.': 'Sepse dua.',
     'Book': 'Rezervo',
