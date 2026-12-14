@@ -21,7 +21,7 @@
    for. This file learned that the hard way; see the undo below.
    ============================================================ */
 
-export const VERSION = '2026-10-12c';
+export const VERSION = '2026-12-14a';
 
 /* ---------- the launch offers ----------
    The three offers the studio opens with, as she described them. Written
@@ -127,6 +127,43 @@ async function adminCode(client) {
               ' — change it from the admin screen once you are in.');
 }
 
+/* ---------- the spa price list of December 2026 ----------
+   The studio's new spa prices (her price list of 14 Dec 2026), written
+   once to the studio's database. The admin screen these rows were entered
+   through is gone (the app took it over), so this is how her list reaches
+   the website this time. Once applied, nothing here writes them again. */
+const SPA_PRICES_2026_12 = `
+-- Existing treatments: new names, durations and prices.
+update plans set name = '30 min • masazh relaksues', rhythm = '30 min', rhythm_en = '30 min', price_all = 3000 where id = 'relax-30';
+update plans set name = '60 min • masazh relaksues për të gjithë trupin', rhythm = '60 min', rhythm_en = '60 min', price_all = 5200 where id = 'relax';
+update plans set name = '60 min • masazh për qarkullimin limfatik', tagline = 'drenazh limfatik', rhythm = '60 min', rhythm_en = '60 min', price_all = 6000 where id = 'lymph';
+update plans set name = '45 min • masazh anticelulit dhe tonifikues', tagline = 'masazh anticelulit dhe tonifikues', tagline_en = 'anti-cellulite and toning massage', rhythm = '45 min', rhythm_en = '45 min', price_all = 6000 where id = 'sculpt';
+update plans set name = '60 min • masazh i thellë muskulor', rhythm = '60 min', rhythm_en = '60 min', price_all = 6000 where id = 'deep';
+update plans set name = '40 min • masazh për qafën, shpatullat dhe kokën', tagline = 'masazh për qafën, shpatullat dhe kokën', tagline_en = 'neck, shoulders and head massage', rhythm = '40 min', rhythm_en = '40 min', price_all = 4500 where id = 'neck';
+
+-- No longer on the list: archived, never deleted.
+update plans set archived = true, featured = false where id = 'signature';
+
+-- New treatments and the drainage / anti-cellulite series, shaped like 'relax'.
+insert into plans (id, name, price_all, blurb, featured, sort, archived, tagline, rhythm, tagline_en, rhythm_en, blurb_en, kind, validity_days, bookable)
+select v.id, v.name, v.price, null, false, r.sort + v.dsort, false, v.tagline, v.rhythm, v.tagline_en, v.rhythm, null, r.kind, r.validity_days, r.bookable
+from plans r, (values
+  ('face-lift', '20 min • masazh lifting i fytyrës', 3000, 'masazh lifting i fytyrës', 'face lifting massage', '20 min', 1, 0),
+  ('relax-face', '60 min • masazh i plotë relaksues dhe çlodhës + masazh lifting i fytyrës dhuratë', 7500, 'masazh i plotë relaksues + lifting i fytyrës dhuratë', 'full relaxing massage + face lifting as a gift', '60 min', 2, 0),
+  ('series-5', '5 seanca · drenazh limfatik ose anticelulit', 17500, '3,500 L për seancë', '3,500 L per session', '5 seanca', 10, 0),
+  ('series-7', '7 seanca · drenazh limfatik ose anticelulit', 22400, '3,200 L për seancë', '3,200 L per session', '7 seanca', 11, 0),
+  ('series-10', '10 seanca · drenazh limfatik ose anticelulit', 25000, '2,500 L për seancë', '2,500 L per session', '10 seanca', 12, 0)
+) as v(id, name, price, tagline, tagline_en, rhythm, dsort, validity)
+where r.id = 'relax'
+on conflict (id) do update set name = excluded.name, price_all = excluded.price_all, tagline = excluded.tagline, tagline_en = excluded.tagline_en, rhythm = excluded.rhythm, rhythm_en = excluded.rhythm_en, archived = false;
+
+delete from plan_allowances where plan_id in ('face-lift', 'relax-face', 'series-5', 'series-7', 'series-10');
+insert into plan_allowances (plan_id, class_type_ids, limit_count, period, sort)
+select v.id, '{spa}', v.n, 'month', 0
+from (values ('face-lift', 1), ('relax-face', 1), ('series-5', 5), ('series-7', 7), ('series-10', 10)) as v(id, n)
+where exists (select 1 from plans p where p.id = v.id);
+`;
+
 let applied = null;
 
 export function ensureCatalogue(pool) {
@@ -154,6 +191,7 @@ async function apply(pool) {
     /* Before 2026-10-12c a database had no offers; it gets the launch three
        once. Comparing versions as strings works because they are dates. */
     if (!at || at < '2026-10-12c') await client.query(LAUNCH_OFFERS);
+    if (at && at < '2026-12-14a') await client.query(SPA_PRICES_2026_12);
     await client.query(
       `insert into settings (key, value) values ('catalogue_version', $1)
        on conflict (key) do update set value = excluded.value`, [VERSION]);
