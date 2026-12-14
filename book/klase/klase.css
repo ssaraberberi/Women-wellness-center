@@ -95,3 +95,10 @@
 .skel__month,.skel__cell,.skel__slot{background:linear-gradient(90deg,rgba(0,0,0,.05) 25%,rgba(0,0,0,.09) 50%,rgba(0,0,0,.05) 75%);background-size:300% 100%;animation:skel 1.4s ease-in-out infinite}
 @keyframes skel{0%{background-position:100% 0}100%{background-position:0 0}}
 @media (prefers-reduced-motion:reduce){.skel__month,.skel__cell,.skel__slot{animation:none}}
+
+/* Keep each class row inside the screen on phones: long notes
+   ("Rezervimet u mbyllën") wrap instead of pushing the row out. */
+.slots{grid-template-columns:minmax(0,1fr)}
+.slot{min-width:0}
+.slot__left{white-space:normal;text-align:right;max-width:32%;line-height:1.3}
+@media (max-width:420px){.slot{gap:10px;padding-left:14px;padding-right:14px}.slot__time{min-width:0;font-size:15px}}
