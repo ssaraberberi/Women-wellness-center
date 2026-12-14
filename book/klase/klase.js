@@ -40,6 +40,7 @@ const SQ = {
   '%s places': '%s vende', '1 place': '1 vend', 'with %s': 'me %s', 'In progress': 'Po zhvillohet',
   'Nothing on this day.': 'Asgjë këtë ditë.',
   'No classes are open for booking yet.': 'Ende nuk ka klasa të hapura për rezervim.',
+  'Loading the timetable…': 'Po ngarkohet orari…',
   'Continue': 'Vazhdo', 'Back': 'Kthehu', 'One moment…': 'Një moment…',
   'Sign in': 'Hyr', 'Email': 'Email', 'Your code': 'Kodi yt',
   'Trial class': 'Klasë prove', 'Single class': 'Klasë e vetme',
@@ -285,11 +286,23 @@ function bfBanner() {
   ]);
 }
 
+/* While the timetable is on its way: the shape of the calendar and the
+   times, softly pulsing, so the page never looks empty or stuck. */
+function skeleton() {
+  const cells = [];
+  for (let i = 0; i < 35; i++) cells.push(h('span.skel__cell'));
+  return h('div.skel', { 'aria-busy': 'true' }, [
+    h('p.skel__note', { role: 'status', text: t('Loading the timetable…') }),
+    h('div.skel__cal', null, [h('span.skel__month'), h('div.skel__grid', null, cells)]),
+    h('div.skel__slots', null, [0, 1, 2, 3].map(() => h('span.skel__slot')))
+  ]);
+}
+
 function drawPick() {
   title(t('Book a class') + '.', t('Pick a day, then a time.'));
   add(bfBanner());
   add(errorBox());
-  if (!S.sessions) { add(h('p.loading', { style: 'min-height:30vh' }, '…')); return; }
+  if (!S.sessions) { add(skeleton()); return; }
   const now = Date.now();
   const open = S.sessions.filter(s => s.status === 'SCHEDULED' && new Date(s.endsAt) > now);
   if (!open.length) {
@@ -637,7 +650,7 @@ function drawMine() {
   title(t('My bookings') + '.');
   add(infoBox());
   add(errorBox());
-  if (!S.mine) { add(h('p.loading', { style: 'min-height:30vh' }, '…')); return; }
+  if (!S.mine) { add(skeleton()); return; }
   if (!S.mine.length) add(h('p.empty', { text: t('No upcoming classes.') }));
   const list = h('ul.mine');
   S.mine.forEach(b => {
@@ -679,12 +692,29 @@ async function signOut() {
 }
 
 /* ---------- loading ---------- */
+const CACHE_KEY = 'dua-timetable';
+/* The last timetable this phone saw, shown at once on the next visit while
+   the fresh one loads (places are always checked again when she books). */
+function cachedSessions() {
+  try {
+    const c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+    if (c && c.from === S.from && c.to === S.to && Date.now() - c.at < 12 * 3600e3) return c.sessions;
+  } catch (e) {}
+  return null;
+}
 async function loadSessions() {
   S.from = tirana(new Date()).date;
   S.to = plusDays(S.from, 30);
+  if (!S.sessions) S.sessions = cachedSessions();
+  // The page head starts this request before the script has even loaded.
+  const early = window.__duaSessions;
+  window.__duaSessions = null;
   try {
-    const r = await call('GET', '/public/sessions?from=' + S.from + '&to=' + S.to);
+    const r = early && early.key === S.from + '|' + S.to
+      ? await early.p.catch(() => call('GET', '/public/sessions?from=' + S.from + '&to=' + S.to))
+      : await call('GET', '/public/sessions?from=' + S.from + '&to=' + S.to);
     S.sessions = r.sessions;
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify({ from: S.from, to: S.to, at: Date.now(), sessions: r.sessions })); } catch (e) {}
     if (S.picked && !S.sessions.some(s => s.id === S.picked)) S.picked = null;
   } catch (e) { S.sessions = S.sessions || []; S.error = e.code; }
   if (['pick', 'mine'].includes(S.view)) draw();
@@ -706,6 +736,9 @@ document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click'
 }));
 
 (async function start() {
+  S.from = tirana(new Date()).date;
+  S.to = plusDays(S.from, 30);
+  S.sessions = cachedSessions();
   draw();
   call('GET', '/public/studio').then(st => { S.cancelHours = st.policies.freeCancelHours; draw(); }, () => {});
   // The Black Friday offer, while it has places (the count is the desk's real sales).

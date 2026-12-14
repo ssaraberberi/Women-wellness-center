@@ -17,6 +17,24 @@
 <meta name="format-detection" content="telephone=no">
 <!-- The one booking system the app uses too. Change only here to point the page elsewhere. -->
 <meta name="dua-api" content="https://api-prod-production-19a0.up.railway.app">
+<!-- Start fetching the timetable now, before the booking script has loaded. -->
+<link rel="preconnect" href="https://api-prod-production-19a0.up.railway.app" crossorigin>
+<script>
+(function () {
+  try {
+    var p = {};
+    new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Tirane', year: 'numeric', month: '2-digit', day: '2-digit' })
+      .formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+    var from = p.year + '-' + p.month + '-' + p.day;
+    var x = new Date(from + 'T12:00:00'); x.setDate(x.getDate() + 30);
+    var to = x.toISOString().slice(0, 10);
+    var api = document.querySelector('meta[name="dua-api"]').content.replace(/\/$/, '');
+    window.__duaSessions = { key: from + '|' + to, p: fetch(api + '/public/sessions?from=' + from + '&to=' + to, { headers: { accept: 'application/json' } })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); }) };
+    window.__duaSessions.p.catch(function () {});
+  } catch (e) {}
+})();
+</script>
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png">
 <link rel="apple-touch-icon" href="/assets/icons/icon-180.png">
 <link rel="preload" href="/assets/fonts/cormorant-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -38,7 +56,13 @@
 </header>
 <p class="me" id="me" hidden></p>
 <h1 class="sr-only">Rezervo një klasë Reformer Pilates në DUA, Tiranë</h1>
-<main class="wrap" id="app"><p class="loading">…</p></main>
+<main class="wrap" id="app">
+  <div class="skel" aria-busy="true" style="padding-top:64px">
+    <p class="skel__note" role="status">Po ngarkohet orari…</p>
+    <div class="skel__cal"><span class="skel__month"></span><div class="skel__grid"><span class="skel__cell"></span><span class="skel__cell"></span><span class="skel__cell"></span><span class="skel__cell"></span><span class="skel__cell"></span><span class="skel__cell"></span><span class="skel__cell"></span><span class="skel__cell"></span><span class="skel__cell"></span><span class="skel__cell"></span><span class="skel__cell"></span><span class="skel__cell"></span><span class="skel__cell"></span><span class="skel__cell"></span><span class="skel__cell"></span><span class="skel__cell"></span><span class="skel__cell"></span><span class="skel__cell"></span><span class="skel__cell"></span><span class="skel__cell"></span><span class="skel__cell"></span><span class="skel__cell"></span><span class="skel__cell"></span><span class="skel__cell"></span><span class="skel__cell"></span><span class="skel__cell"></span><span class="skel__cell"></span><span class="skel__cell"></span><span class="skel__cell"></span><span class="skel__cell"></span><span class="skel__cell"></span><span class="skel__cell"></span><span class="skel__cell"></span><span class="skel__cell"></span><span class="skel__cell"></span></div></div>
+    <div class="skel__slots"><span class="skel__slot"></span><span class="skel__slot"></span><span class="skel__slot"></span><span class="skel__slot"></span></div>
+  </div>
+</main>
 <p class="legal-links"><a href="/privacy-policy">Privacy Policy · Politika e Privatësisë</a></p>
 <div class="bar" id="bar" hidden><div class="bar__in"></div></div>
 <noscript>
