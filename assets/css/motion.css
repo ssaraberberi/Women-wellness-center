@@ -113,11 +113,18 @@
 .ed-method__fig{position:relative}
 .x-anchor--spring{right:-1%;top:-6%;width:20%;height:50%}
 .x-anchor--stones{left:-8%;bottom:-7%;width:46%;height:34%}
-.ed-plans .ed-head{position:relative}
+.ed-plans .ed-head,.ed-classes .ed-head,.ed-faq{position:relative}
+.x-anchor--dumbbells{right:-6%;bottom:-5%;width:44%;height:26%}
+.x-anchor--ball{right:3%;top:-6%;width:30%;height:30%}
+.x-anchor--wear{width:150px;height:150px;right:0;top:-150px}
+.x-anchor--socks{width:120px;height:120px;right:4%;top:-96px}
 .x-anchor--ring{width:120px;height:120px;right:2%;top:-96px}
 @media (min-width:900px){
   .x-anchor--spring{right:-12%;top:-4%;width:20%;height:58%}
   .x-anchor--ring{width:190px;height:190px;left:2%;right:auto;top:-10px}
+  .x-anchor--wear{width:180px;height:180px;left:-1%;right:auto;top:-30px}
+  .x-anchor--ball{right:-7%}
+  .x-anchor--socks{width:170px;height:170px;right:-180px;top:-20px}
 }
 
 /* ---------- a band of words sliding sideways ---------- */
