@@ -700,7 +700,7 @@
       'Para dhe pas, në DUA, në të njëjtën dritë. Çdo trup reagon ndryshe; kjo është një kliente, jo një premtim.',
     'Packages that pair reformer classes with spa treatments are with the memberships.':
       'Paketat që bashkojnë klasat e reformerit me trajtimet spa janë te abonimet.',
-    'From a short reset to the full ninety minutes.': 'Nga një pushim i shkurtër deri te nëntëdhjetë minutat e plota.',
+    'From a twenty-minute face lifting to a full hour.': 'Nga njëzet minuta lifting fytyre deri te një orë e plotë.',
     'Lymphatic drainage': 'Drenazh limfatik',
     'A gentle, rhythmic manual technique with light, even pressure.': 'Një teknikë manuale e butë dhe ritmike, me presion të lehtë e të njëtrajtshëm.',
     'Body sculpting': 'Sculpt trupi',

@@ -53,7 +53,7 @@
   }
 
   var CATS = {
-    massage:  { title: 'Massage', line: 'From a short reset to the full ninety minutes.' },
+    massage:  { title: 'Massage', line: 'From a twenty-minute face lifting to a full hour.' },
     drainage: { title: 'Lymphatic drainage', line: 'A gentle, rhythmic manual technique with light, even pressure.' },
     sculpt:   { title: 'Body sculpting', line: 'Firm, focused massage for the body’s contours.' },
     series:   { title: 'Series', line: 'The same treatment, booked as a set.' }
