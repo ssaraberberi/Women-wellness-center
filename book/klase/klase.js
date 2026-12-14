@@ -716,8 +716,22 @@ async function loadSessions() {
     S.sessions = r.sessions;
     try { localStorage.setItem(CACHE_KEY, JSON.stringify({ from: S.from, to: S.to, at: Date.now(), sessions: r.sessions })); } catch (e) {}
     if (S.picked && !S.sessions.some(s => s.id === S.picked)) S.picked = null;
+    pickFromLink(true);
   } catch (e) { S.sessions = S.sessions || []; S.error = e.code; }
   if (['pick', 'mine'].includes(S.view)) draw();
+}
+
+/* /book?class=… (the homepage's "next free places"): that class, already picked. */
+let linked = new URLSearchParams(location.search).get('class');
+function pickFromLink(fresh) {
+  if (!linked || !S.sessions) return;
+  const s = S.sessions.find(x => x.id === linked);
+  if (!s && !fresh) return;          // not in the remembered copy: wait for the fresh one
+  linked = null;
+  if (!s || s.status !== 'SCHEDULED' || new Date(s.startsAt) <= Date.now()) return;
+  S.picked = s.id;
+  S.day = tirana(s.startsAt).date;
+  S.month = S.day.slice(0, 7);
 }
 
 async function loadMe() {
@@ -739,6 +753,7 @@ document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click'
   S.from = tirana(new Date()).date;
   S.to = plusDays(S.from, 30);
   S.sessions = cachedSessions();
+  pickFromLink();
   draw();
   call('GET', '/public/studio').then(st => { S.cancelHours = st.policies.freeCancelHours; draw(); }, () => {});
   // The Black Friday offer, while it has places (the count is the desk's real sales).

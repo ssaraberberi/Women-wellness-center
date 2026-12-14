@@ -1,8 +1,7 @@
 /* ============================================================
    DUA — WhatsApp
-   The button appears once the hero is behind you, and the card opens itself
-   once, at the memberships section, where intent is highest. Dismiss it and
-   it stays dismissed for the session.
+   The button appears once the hero is behind you; the card opens only
+   when it is tapped.
    ============================================================ */
 (function () {
   'use strict';
@@ -74,14 +73,5 @@
     wrap.classList.add('is-on');
   }
 
-  /* One unprompted opening, at the point someone is actually weighing it up. */
-  if ('IntersectionObserver' in window && plans) {
-    var once = new IntersectionObserver(function (entries) {
-      if (!entries[0].isIntersecting) return;
-      once.disconnect();
-      if (dismissed()) return;
-      window.setTimeout(function () { if (!dismissed() && !open) setOpen(true); }, 900);
-    }, { threshold: 0.35 });
-    once.observe(plans);
-  }
+  /* It never opens by itself: the button is there when she wants it. */
 })();

@@ -106,6 +106,7 @@
 <link rel="stylesheet" href="/assets/css/fonts.css">
 <link rel="stylesheet" href="/assets/css/styles.css">
 <link rel="stylesheet" href="/assets/css/editorial.css">
+<link rel="stylesheet" href="/assets/css/motion.css">
 <script>document.documentElement.className=document.documentElement.className.replace('no-js','js');</script>
 <link rel="canonical" href="https://dua-pilates.com/en"><link rel="alternate" href="https://dua-pilates.com/" hreflang="sq"><link rel="alternate" href="https://dua-pilates.com/en" hreflang="en"><link rel="alternate" href="https://dua-pilates.com/" hreflang="x-default"></head>
 <body class="ed">
@@ -134,7 +135,7 @@
         <span aria-hidden="true">/</span>
         <a class="lang__btn" href="/" hreflang="sq" lang="sq">AL</a>
       </div>
-      <a class="ed-btn ed-btn--sm nav__book" href="/book" data-sq="Rezervo">Book</a>
+      <a class="x-book nav__book" href="/book"><i aria-hidden="true"></i><span data-sq="Rezervo">Book</span></a>
       <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu">
         <span></span><span></span>
       </button>
@@ -168,31 +169,52 @@
 <span id="top"></span>
 
 <!-- ───────────────────────────── 1. HERO ─────────────────────────────
-     The photograph, the wordmark with a hand-written line across it, one
-     sentence and one button. -->
-<section class="ed-hero" id="hero">
-  <picture class="ed-hero__media">
-    <source type="image/webp" srcset="/assets/img/hero-reformer-mobile-900.webp" media="(max-width: 759px)" width="900" height="1598"><source media="(max-width: 759px)" srcset="/assets/img/hero-reformer-mobile-900.jpg" width="900" height="1598">
-    <source type="image/webp" srcset="/assets/img/hero-reformer-1100.webp 1100w, /assets/img/hero-reformer-1700.webp 1700w" sizes="100vw"><img src="/assets/img/hero-reformer-1700.jpg" srcset="/assets/img/hero-reformer-1100.jpg 1100w, /assets/img/hero-reformer-1700.jpg 1700w" sizes="100vw" width="1700" height="887" fetchpriority="high" alt="The reformer studio in daylight: oak reformers, a lit shelf and the DUA wall">
-  </picture>
-  <div class="ed-hero__veil" aria-hidden="true"></div>
-  <div class="ed-hero__text">
-    <h1 class="ed-mark">
-      <span class="ed-mark__caps">DUA</span>
-      <span class="ed-mark__script">Pilates &amp; Spa</span>
+     A window into the studio, framed by a Pilates ring. Scrolling opens the
+     window until the room fills the screen (assets/js/motion.js), while the
+     ring, a reformer spring and two spa stones float in 3D around it
+     (assets/js/scene.js). Without JavaScript it is simply the photograph. -->
+<section class="x-hero" id="hero" aria-label="DUA Pilates &amp; Spa">
+  <div class="x-hero__stick">
+    <h1 class="x-hero__mark">
+      <span class="x-hero__caps"><span>D</span><span>U</span><span>A</span></span>
+      <span class="x-hero__script">Pilates &amp; Spa</span>
     </h1>
-    <p class="ed-hero__line" data-sq="Reformer Pilates dhe spa në Tiranë, në grupe të vogla">Reformer Pilates and spa in Tirana, in small groups</p>
-    <a class="ed-btn" href="/book" data-sq="Rezervo klasën">Book a class</a>
+    <div class="x-hero__portal" data-portal="">
+      <picture>
+        <source type="image/webp" srcset="/assets/img/hero-reformer-mobile-900.webp" media="(max-width: 759px)" width="900" height="1598"><source media="(max-width: 759px)" srcset="/assets/img/hero-reformer-mobile-900.jpg" width="900" height="1598">
+        <source type="image/webp" srcset="/assets/img/hero-reformer-1100.webp 1100w, /assets/img/hero-reformer-1700.webp 1700w" sizes="100vw"><img src="/assets/img/hero-reformer-1700.jpg" srcset="/assets/img/hero-reformer-1100.jpg 1100w, /assets/img/hero-reformer-1700.jpg 1700w" sizes="100vw" width="1700" height="887" fetchpriority="high" alt="The reformer studio in daylight: oak reformers, a lit shelf and the DUA wall">
+      </picture>
+      <div class="x-hero__shade" aria-hidden="true"></div>
+    </div>
+    <!-- The same wordmark in ivory, cut by the same circle: where the window
+         passes over the letters, they turn light. -->
+<div class="x-hero__in" aria-hidden="true">
+      <p class="x-hero__mark x-hero__mark--in">
+      <span class="x-hero__caps"><span>D</span><span>U</span><span>A</span></span>
+      <span class="x-hero__script">Pilates &amp; Spa</span>
+    </p>
+    </div>
+    <div class="x-hero__foot">
+      <p class="x-hero__line" data-sq="Reformer Pilates dhe spa në Tiranë, në grupe të vogla">Reformer Pilates and spa in Tirana, in small groups</p>
+      <div class="x-next" id="next-classes">
+        <p class="x-next__label" data-sq="Vendet e lira më të afërta">The next free places</p>
+        <div class="x-next__list" data-next-list="">
+          <a class="x-next__all" href="/book"><span data-sq="Shiko orarin dhe rezervo">See the timetable and book</span> <i aria-hidden="true">→</i></a>
+        </div>
+      </div>
+    </div>
+    <p class="x-hero__cue" aria-hidden="true"><span data-sq="Lëviz poshtë">Scroll</span><i></i></p>
   </div>
 </section>
 
 <!-- ───────────────────────────── 2. METHOD ───────────────────────────── -->
 <section class="ed-sec ed-method" id="method">
-  <figure class="ed-method__fig">
+  <figure class="ed-method__fig" data-reveal-img="">
+    <span class="x-anchor x-anchor--spring" data-anchor="spring" aria-hidden="true"></span>
     <picture><source type="image/webp" srcset="/assets/img/studio-correction-1000.webp"><img loading="lazy" decoding="async" src="/assets/img/studio-correction-1000.jpg" width="1000" height="1250" alt="An evening class at DUA: the instructor correcting a client on the reformer"></picture>
   </figure>
   <div class="ed-method__text">
-    <h2 class="ed-label ed-label--lg"><span data-sq="Zbulo metodën">Discover the</span><br><span data-sq="DUA">DUA method</span></h2>
+    <h2 class="ed-label ed-label--lg" data-reveal=""><span data-sq="Zbulo metodën">Discover the</span><br><span data-sq="DUA">DUA method</span></h2>
     <p class="ed-prose" data-sq="Pesëdhjetë minuta në reformer, në një grup të vogël, me një instruktore që të rregullon sustat dhe të korrigjon pozicionin gjatë gjithë klasës. Pa zhurmë dhe pa nxitim: lëvizje e kontrolluar që forcon trupin, drejton qëndrimin dhe të lë më të lehtë se kur erdhe. Pastaj, nëse do, një masazh në dhomën ngjitur.">Fifty minutes on the reformer, in a small group, with an instructor who sets your springs and corrects your position throughout. No noise and no rush: controlled movement that strengthens the body, lengthens your posture and leaves you lighter than when you came in. Then, if you like, a massage in the next room.</p>
     <dl class="ed-facts">
       <div><dt data-sq="Klasa">Class</dt><dd data-sq="50 minuta">50 minutes</dd></div>
@@ -210,26 +232,33 @@
     <h2 class="ed-title" id="classes-title"><span data-sq="Lëviz.">Move.</span> <em class="ed-script" data-sq="Rikuperohu.">Restore.</em></h2>
   </div>
   <div class="ed-cards">
-    <article class="ed-card" id="reformer">
+    <article class="ed-card" id="reformer" data-tilt="" data-reveal="">
       <figure><picture><source type="image/webp" srcset="/assets/img/dua-reformer-plants-720.webp 720w, /assets/img/dua-reformer-plants-1086.webp 1086w" sizes="(max-width: 899px) 100vw, 33vw"><img loading="lazy" decoding="async" src="/assets/img/dua-reformer-plants-1086.jpg" srcset="/assets/img/dua-reformer-plants-720.jpg 720w, /assets/img/dua-reformer-plants-1086.jpg 1086w" sizes="(max-width: 899px) 100vw, 33vw" width="1086" height="1300" alt="A reformer under the DUA wall, cacti and lavender along the window"></picture></figure>
       <h3 class="ed-label" data-sq="Reformer në grup">Reformer group class</h3>
       <p class="ed-prose ed-prose--sm" data-sq="Klasa në grupe të vogla, çdo orë nga e hëna në të shtunë. Vjen me paketë mujore ose për një klasë të vetme.">Small group classes, on the hour, Monday to Saturday. Come with a monthly package or for a single class.</p>
       <a class="ed-link" href="/book" data-sq="Shiko orarin">See the timetable</a>
     </article>
-    <article class="ed-card" id="private">
+    <article class="ed-card" id="private" data-tilt="" data-reveal="">
       <figure><picture><source type="image/webp" srcset="/assets/img/reformer-evening-1200.webp" sizes="(max-width: 899px) 100vw, 33vw"><img loading="lazy" decoding="async" src="/assets/img/reformer-evening-1200.jpg" width="1200" height="1500" sizes="(max-width: 899px) 100vw, 33vw" alt="Reformers in a row in the evening, a warm light along the curtains"></picture></figure>
       <h3 class="ed-label" data-sq="Seanca private">Private sessions</h3>
       <p class="ed-prose ed-prose--sm" data-sq="Vetëm ti me instruktoren, ose me një a dy persona që zgjedh ti. Ora ndërtohet rreth trupit dhe qëllimeve të tua.">Just you and your instructor, or with one or two people you choose. The hour is built around your body and your goals.</p>
       <a class="ed-link" href="https://wa.me/355697104072" target="_blank" rel="noopener" data-sq="Pyet për oraret">Ask for times</a>
     </article>
-    <article class="ed-card" id="spa">
-      <figure><picture><source type="image/webp" srcset="/assets/img/massage-hands-1100.webp 1100w, /assets/img/massage-hands-1200.webp 1200w" sizes="(max-width: 899px) 100vw, 33vw"><img loading="lazy" decoding="async" src="/assets/img/massage-hands-1100.jpg" srcset="/assets/img/massage-hands-1100.jpg 1100w, /assets/img/massage-hands-1200.jpg 1200w" sizes="(max-width: 899px) 100vw, 33vw" width="1100" height="1650" alt="A therapist's hands working along the back of the leg"></picture></figure>
+    <article class="ed-card" id="spa" data-tilt="" data-reveal="">
+      <figure><span class="x-anchor x-anchor--stones" data-anchor="stones" aria-hidden="true"></span><picture><source type="image/webp" srcset="/assets/img/massage-hands-1100.webp 1100w, /assets/img/massage-hands-1200.webp 1200w" sizes="(max-width: 899px) 100vw, 33vw"><img loading="lazy" decoding="async" src="/assets/img/massage-hands-1100.jpg" srcset="/assets/img/massage-hands-1100.jpg 1100w, /assets/img/massage-hands-1200.jpg 1200w" sizes="(max-width: 899px) 100vw, 33vw" width="1100" height="1650" alt="A therapist's hands working along the back of the leg"></picture></figure>
       <h3 class="ed-label" data-sq="Spa">Spa</h3>
       <p class="ed-prose ed-prose--sm" data-sq="Masazh relaksues dhe i thellë, drenazh limfatik dhe sculpt trupi, në dhoma të ngrohta, me dritë të butë dhe të qeta.">Relaxing and deep-tissue massage, lymphatic drainage and body sculpting, in warm, dim and quiet rooms.</p>
       <a class="ed-link" href="/en/spa" data-sq="Menuja e spa-s">The spa menu</a>
     </article>
   </div>
 </section>
+
+<!-- A band of words that slides sideways as you scroll. -->
+<div class="x-band" aria-hidden="true">
+  <div class="x-band__row" data-xtype="-260">
+    <span>Reformer <em>Pilates</em> · Spa <em>Tiranë</em> · Reformer <em>Pilates</em> · Spa <em>Tiranë</em> · </span><span>Reformer <em>Pilates</em> · Spa <em>Tiranë</em> · Reformer <em>Pilates</em> · Spa <em>Tiranë</em> · </span><span>Reformer <em>Pilates</em> · Spa <em>Tiranë</em> · Reformer <em>Pilates</em> · Spa <em>Tiranë</em> · </span>
+  </div>
+</div>
 
 <!-- ───────────────────────────── 4. STEP INSIDE ───────────────────────────── -->
 <section class="ed-sec ed-tour tour" id="inside" aria-labelledby="tour-title">
@@ -292,6 +321,7 @@
 <section class="ed-sec plans ed-plans" id="memberships">
   <div class="ed-head">
     <p class="ed-label" data-sq="Abonimet">Memberships</p>
+    <span class="x-anchor x-anchor--ring" data-anchor="ring2" aria-hidden="true"></span>
     <h2 class="ed-title"><span data-sq="Gjej">Find your</span> <em class="ed-script" data-sq="ritmin tënd">rhythm</em></h2>
     <p class="ed-prose ed-prose--center" data-sq="Paketa mujore në reformer, trajtime spa dhe të dyja bashkë. Paguhen në studio, me para në dorë ose me kartë.">Monthly packages on the reformer, spa treatments and the two together. Paid at the studio, in cash or by card.</p>
   </div>
@@ -393,6 +423,9 @@
 <script src="/assets/js/whatsapp.js"></script>
 <script src="/assets/js/tour.js"></script>
 <script src="/assets/js/i18n.js"></script>
+<script src="/assets/vendor/lenis/lenis.min.js" defer=""></script>
+<script src="/assets/js/motion.js" defer=""></script>
+<script type="module" src="/assets/js/scene.js"></script>
 
 
 </body></html>
