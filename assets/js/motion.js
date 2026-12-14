@@ -133,9 +133,13 @@
       if (!sessions) return;
       var sq = root.lang !== 'en';
       var now = Date.now();
-      var open = sessions.filter(function (s) {
+      var bookable = sessions.filter(function (s) {
         return s.status === 'SCHEDULED' && s.available > 0 && new Date(s.startsAt) > now && (!s.closesAt || new Date(s.closesAt) > now);
-      }).sort(function (a, b) { return new Date(a.startsAt) - new Date(b.startsAt); }).slice(0, 3);
+      }).sort(function (a, b) { return new Date(a.startsAt) - new Date(b.startsAt); });
+      // Classes someone has already booked (fewer places than the class holds) come
+      // first; only when every class is still empty are the empty ones shown.
+      var started = bookable.filter(function (s) { return s.available < (s.capacity || 5); });
+      var open = (started.length ? started : bookable).slice(0, 3);
       Array.prototype.forEach.call(list.querySelectorAll('.x-next__item'), function (n) { n.remove(); });
       if (!open.length) return;
       open.forEach(function (s) {
