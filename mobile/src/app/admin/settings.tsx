@@ -52,6 +52,8 @@ export default function AdminSettings() {
       const body: S = { studioName: s!.studioName, address: s!.address, phone: s!.phone, instagram: s!.instagram, openingHours };
       for (const k of [...NUMBERS, ...MORE.map((m) => m[0])]) body[k] = Number(s![k]);
       for (const k of BOOLS) body[k] = !!s![k];
+      // Morning plans: only send well-formed times; the server keeps its own otherwise.
+      for (const k of ['morningFrom', 'morningUntil']) if (/^\d\d:\d\d$/.test(String(s![k] ?? ''))) body[k] = s![k];
       return api('PATCH', '/admin/settings', { body });
     },
     onSuccess: () => {
@@ -79,6 +81,11 @@ export default function AdminSettings() {
             {DAYS[lang].map((d, i) => (
               <Field key={d} label={d} value={hours[i + 1] ?? ''} onChangeText={(v) => setHours({ ...hours, [i + 1]: v })} placeholder="—" />
             ))}
+          </Section>
+          <Section title={t('morningPlan')}>
+            <Text variant="small" style={{ marginBottom: space.sm }}>{t('morningPlanSettingsHint')}</Text>
+            <Field label={t('morningFrom')} value={String(s.morningFrom ?? '')} onChangeText={(v) => setS({ ...s, morningFrom: v })} placeholder="07:00" />
+            <Field label={t('morningUntil')} value={String(s.morningUntil ?? '')} onChangeText={(v) => setS({ ...s, morningUntil: v })} placeholder="15:00" />
           </Section>
           <Section title={t('policies')}>
             {NUMBERS.filter(shown).map((k) => (

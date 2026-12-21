@@ -82,6 +82,9 @@ model UserProfile {
   language         Language @default(sq)
   avatarUrl        String?  @map("avatar_url")
   marketingConsent Boolean  @default(false) @map("marketing_consent")
+  // A morning plan: she books only classes that start inside the studio's
+  // morning hours (StudioSettings.morningFrom … morningUntil). The desk can still book her at any time.
+  morningOnly      Boolean  @default(false) @map("morning_only")
   updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
   user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -1109,6 +1112,9 @@ model StudioSettings {
   // What an instructor earns for a class that had bookings; the app records it
   // as a staff payment once the class is over. 0 switches it off.
   classPay              Int      @default(1500) @map("class_pay")
+  // Morning plans: the first and the last class start time she may book ("HH:mm", studio time).
+  morningFrom           String   @default("07:00") @map("morning_from")
+  morningUntil          String   @default("15:00") @map("morning_until")
   updatedAt             DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@map("studio_settings")

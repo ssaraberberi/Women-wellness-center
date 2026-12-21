@@ -9,6 +9,7 @@ import { DateStrip } from '@/components/DateStrip';
 import { Chip, EmptyState, ErrorState, Gap, IconButton, Row, Screen, Segmented, SkeletonList, Text } from '@/components/ui';
 import { Alert } from '@/lib/alert';
 import { api } from '@/lib/api';
+import { useAuth } from '@/lib/auth-store';
 import { SPA_ENABLED } from '@/lib/features';
 import { addDays, lek, partOfDay, time, tirane, todayISO } from '@/lib/format';
 import { useT } from '@/lib/i18n';
@@ -57,6 +58,9 @@ function PilatesTimetable() {
     return () => clearInterval(id);
   }, []);
 
+  // A morning plan: classes outside its hours are shown, but marked and dimmed.
+  const plan = useAuth((a) => a.me?.morningPlan ?? null);
+  const outside = (s: SessionDto) => !!plan && !s.myBookingId && (time(s.startsAt) < plan.from || time(s.startsAt) > plan.until);
   const weekStart = date;
   const q = useQuery({
     queryKey: ['sessions', weekStart],
@@ -93,6 +97,9 @@ function PilatesTimetable() {
   return (
     <View style={{ flex: 1 }}>
       <DateStrip value={date} onChange={setDate} maxDate={addDays(todayISO(), 30)} marks />
+      {plan ? (
+        <Text variant="small" style={{ marginTop: space.sm }}>{t('morningPlanYours', { hours: `${plan.from}–${plan.until}` })}</Text>
+      ) : null}
       <Gap h={space.md} />
       <Row style={{ justifyContent: 'flex-end' }}>
         <IconButton name="sliders" label={t('filters')} badge={filtersOn ? 1 : undefined} onPress={() => setShowFilters((v) => !v)} />
@@ -113,7 +120,7 @@ function PilatesTimetable() {
         ) : groups.length === 0 ? (
           <EmptyState icon="calendar" title={t('noClasses')} body={t('noClassesSub')} />
         ) : (
-          <SessionGroups groups={groups} now={now} onOpen={open} refreshing={q.isRefetching} onRefresh={() => void q.refetch()} />
+          <SessionGroups groups={groups} now={now} outside={outside} onOpen={open} refreshing={q.isRefetching} onRefresh={() => void q.refetch()} />
         )}
       </View>
     </View>
@@ -122,7 +129,7 @@ function PilatesTimetable() {
 
 type Group = { p: 'morning' | 'afternoon' | 'suggestedForYou' | 'otherTimes'; items: SessionDto[] };
 
-function SessionGroups({ groups, now, onOpen, refreshing, onRefresh }: { groups: Group[]; now: number; onOpen: (id: string) => void; refreshing: boolean; onRefresh: () => void }) {
+function SessionGroups({ groups, now, outside, onOpen, refreshing, onRefresh }: { groups: Group[]; now: number; outside: (s: SessionDto) => boolean; onOpen: (id: string) => void; refreshing: boolean; onRefresh: () => void }) {
   const { t } = useT();
   // The suggested classes carry their own tag, so their group needs no heading.
   const rows = groups.flatMap((g) => [...(g.p === 'suggestedForYou' ? [] : [{ kind: 'h' as const, key: g.p, p: g.p }]), ...g.items.map((s) => ({ kind: 's' as const, key: s.id, s, suggested: g.p === 'suggestedForYou' }))]);
@@ -136,7 +143,7 @@ function SessionGroups({ groups, now, onOpen, refreshing, onRefresh }: { groups:
         item.kind === 'h' ? (
           <Text variant="heading" style={{ marginTop: space.sm, marginBottom: space.sm }}>{t(item.p)}</Text>
         ) : (
-          <ClassRow s={item.s} now={now} client suggested={item.suggested} onPress={() => onOpen(item.s.id)} />
+          <ClassRow s={item.s} now={now} client suggested={item.suggested} outsidePlan={outside(item.s)} onPress={() => onOpen(item.s.id)} />
         )
       }
     />

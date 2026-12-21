@@ -23,6 +23,7 @@ interface ClientDetail {
   createdAt: string;
   remainingCredits: number;
   marketingConsent: boolean;
+  morningOnly: boolean;
   purchases: { id: string; name: string; status: string; price: number; startsAt: string | null; expiresAt: string | null; wallet: { id: string; total: number; remaining: number } | null; spa: { id: string; name: string; total: number; remaining: number }[]; orderId: string | null; orderStatus: string | null }[];
   bookings: { id: string; sessionId: string; title: string; startsAt: string; status: string; attendance: string | null; creditsUsed: number; creditRefunded: boolean }[];
   spa: { id: string; title: string; startsAt: string; status: string; therapist: string; paidWith: string; price: number }[];
@@ -46,6 +47,8 @@ export default function AdminClient() {
   const [tab, setTab] = useState<'overview' | 'history' | 'ledger'>('overview');
   const [panel, setPanel] = useState<Panel>(null);
   const q = useQuery({ queryKey: ['admin-client', id], queryFn: () => api<ClientDetail>('GET', `/admin/clients/${id}`) });
+  const settings = useQuery({ queryKey: ['admin-settings'], queryFn: () => api<{ morningFrom: string; morningUntil: string }>('GET', '/admin/settings') });
+  const hours = settings.data ? `${settings.data.morningFrom}–${settings.data.morningUntil}` : '07:00–15:00';
   const products = useQuery({ queryKey: ['admin-products'], queryFn: () => api<Product[]>('GET', '/admin/products'), enabled: panel === 'sell' });
   const c = q.data;
 
@@ -103,9 +106,19 @@ export default function AdminClient() {
       <Row style={{ flexWrap: 'wrap' }}>
         <Badge label={t('creditsLeft', { n: c.remainingCredits })} tone="wine" />
         {c.status !== 'ACTIVE' ? <Badge label={tEnum(c.status)} tone="danger" /> : null}
+        {c.morningOnly ? <Badge label={`${t('morningPlanShort')} ${hours}`} tone="wine" /> : null}
         <Badge label={`${t('from')} ${dateShort(c.createdAt, lang)}`} />
       </Row>
       <Gap h={space.md} />
+      <Card style={{ marginBottom: space.md }}>
+        <ToggleRow
+          label={t('morningPlan')}
+          hint={t('morningPlanHint', { hours })}
+          value={c.morningOnly}
+          disabled={run.isPending}
+          onChange={(v) => run.mutate(() => api('PATCH', `/admin/clients/${id}`, { body: { morningOnly: v } }))}
+        />
+      </Card>
       <Card style={{ marginBottom: space.md }}>
         <Text variant="label">{t('loginCode')}</Text>
         {c.username ? <KeyValue icon="user" text={`${t('username')}: ${c.username}`} /> : null}

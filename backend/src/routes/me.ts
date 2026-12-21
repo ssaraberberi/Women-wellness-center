@@ -9,6 +9,7 @@ import { zPassword } from '../lib/password.js';
 import { zPhone } from '../lib/phone.js';
 import { changePassword } from '../services/auth.js';
 import { cancelBooking } from '../services/booking.js';
+import { getSettings } from '../lib/settings.js';
 
 export async function meRoutes(app: FastifyInstance) {
   route(app, { method: 'GET', url: '/me', access: 'user', summary: 'The signed-in user', tags: ['me'] }, async ({ user }) => {
@@ -27,6 +28,8 @@ export async function meRoutes(app: FastifyInstance) {
       profile: u.profile,
       staff: u.staffProfile ? { isInstructor: u.staffProfile.isInstructor, isTherapist: u.staffProfile.isTherapist, canViewClientNotes: u.staffProfile.canViewClientNotes, bio: u.staffProfile.bio } : null,
       notificationPrefs: u.notificationPrefs ?? { pushEnabled: true, emailEnabled: true, reminders: true, waitlist: true, marketing: false },
+      // A morning plan: the hours she may book in (class start times, both ends included).
+      morningPlan: u.profile?.morningOnly ? await getSettings().then((st) => ({ from: st.morningFrom, until: st.morningUntil })) : null,
     };
   });
 

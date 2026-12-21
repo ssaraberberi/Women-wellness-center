@@ -493,6 +493,7 @@ export async function adminPeopleRoutes(app: FastifyInstance) {
       createdAt: u.createdAt,
       language: u.profile?.language,
       marketingConsent: u.profile?.marketingConsent ?? false,
+      morningOnly: u.profile?.morningOnly ?? false,
       remainingCredits: active.reduce((s, p) => s + (p.wallet?.remaining ?? 0), 0),
       // Everything she still owes: unpaid single classes and packages waiting for payment.
       outstanding: orders.filter((o) => o.status === 'PENDING').reduce((s, o) => s + o.total, 0),
@@ -536,6 +537,8 @@ export async function adminPeopleRoutes(app: FastifyInstance) {
         phone: zPhone.optional(),
         email: z.email().max(200).optional(),
         status: z.enum(['ACTIVE', 'DISABLED', 'DELETED']).optional(),
+        // A morning plan: she may book only morning classes.
+        morningOnly: z.boolean().optional(),
       }),
     },
     async ({ params, body, user, req }) => {

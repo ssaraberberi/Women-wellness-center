@@ -19,7 +19,7 @@ export function useSlotText() {
  * `client`: the client's view — no head-counts, only "Available", the last places, or when booking closes (lib/slots).
  * `suggested`: a class someone has booked, shown first as "Suggested for you".
  */
-export function ClassRow({ s, onPress, showAvailability = true, now, client, suggested, instructorBadge }: { s: SessionDto; onPress: () => void; showAvailability?: boolean; now?: number; client?: boolean; suggested?: boolean; instructorBadge?: boolean }) {
+export function ClassRow({ s, onPress, showAvailability = true, now, client, suggested, instructorBadge, outsidePlan }: { s: SessionDto; onPress: () => void; showAvailability?: boolean; now?: number; client?: boolean; suggested?: boolean; instructorBadge?: boolean; outsidePlan?: boolean }) {
   const { t, lang } = useT();
   const slotText = useSlotText();
   const tick = useNow();
@@ -33,6 +33,8 @@ export function ClassRow({ s, onPress, showAvailability = true, now, client, sug
     <Badge label={s.myWaitlist.status === 'OFFERED' ? t('OFFERED') : t('waitlisted')} tone="warning" />
   ) : s.status === 'CANCELLED' ? (
     <Badge label={t('CANCELLED')} tone="danger" />
+  ) : outsidePlan ? (
+    <Text style={[styles.places, { color: colors.muted }]}>{t('morningOnlyClass')}</Text>
   ) : lab ? (
     <Text style={[styles.places, lab.urgent && styles.urgent, (lab.key === 'full' || lab.key === 'bookingClosed') && { color: colors.muted }]}>{slotText(lab)}</Text>
   ) : showAvailability ? (
@@ -43,7 +45,7 @@ export function ClassRow({ s, onPress, showAvailability = true, now, client, sug
       accessibilityRole="button"
       accessibilityLabel={`${time(s.startsAt)} ${s.classType.name} ${s.instructor?.name ?? ''}`}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, suggested && styles.suggested, pressed && { opacity: 0.75 }]}
+      style={({ pressed }) => [styles.row, suggested && styles.suggested, outsidePlan && { opacity: 0.5 }, pressed && { opacity: 0.75 }]}
     >
       {suggested ? <Text style={styles.tag}>{t('suggestedForYou')}</Text> : null}
       <View style={styles.time}>

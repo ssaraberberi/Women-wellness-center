@@ -48,6 +48,25 @@ async function assertBookable(tx: Tx, session: ClassSession, settings: StudioSet
   }
   const closed = await tx.studioClosure.findUnique({ where: { date: dbDate(studioDate(session.startsAt)) } });
   if (closed) throw E.conflict('STUDIO_CLOSED', 'The studio is closed that day');
+  if (actor.role === 'CLIENT') await assertMorningPlan(tx, [actor.id], session, settings);
+}
+
+/** Does this class start inside the morning hours (both ends included)? */
+export function isMorningClass(startsAt: Date, settings: Pick<StudioSettings, 'morningFrom' | 'morningUntil'>) {
+  const hm = formatStudio(startsAt, 'HH:mm');
+  return hm >= settings.morningFrom && hm <= settings.morningUntil;
+}
+
+/** A client on a morning plan books only morning classes. The desk is not held to it. */
+async function assertMorningPlan(tx: Tx, userIds: string[], session: ClassSession, settings: StudioSettings) {
+  if (isMorningClass(session.startsAt, settings)) return;
+  const n = await tx.userProfile.count({ where: { userId: { in: userIds }, morningOnly: true } });
+  if (n) {
+    throw E.conflict('MORNING_ONLY', `This plan is for morning classes only (${settings.morningFrom}–${settings.morningUntil})`, {
+      from: settings.morningFrom,
+      until: settings.morningUntil,
+    });
+  }
 }
 
 /**
@@ -192,6 +211,7 @@ export async function bookDuo(userId: string, sessionId: string, opts: { actor: 
       const duo = await duoWallets(tx, userId, session.startsAt, session.classType.creditsRequired);
       if (!duo) throw E.conflict('NO_DUO', 'There is no DUO package with classes left for both of you');
       const people = [userId, duo.partner.userId];
+      if (opts.actor.role === 'CLIENT') await assertMorningPlan(tx, [duo.partner.userId], session, settings);
       if (await tx.classBooking.count({ where: { sessionId, userId: { in: people }, status: 'BOOKED' } })) {
         throw E.conflict('ALREADY_BOOKED', 'One of you already has a place in this class');
       }

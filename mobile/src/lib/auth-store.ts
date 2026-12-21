@@ -15,6 +15,8 @@ export interface Me {
   profile: { firstName: string; lastName: string; phone: string | null; language: 'sq' | 'en'; marketingConsent: boolean } | null;
   staff: { isInstructor: boolean; isTherapist: boolean; canViewClientNotes: boolean; bio: string | null } | null;
   notificationPrefs: { pushEnabled: boolean; emailEnabled: boolean; reminders: boolean; waitlist: boolean; marketing: boolean };
+  /** A morning plan: she books only classes starting within these hours (studio time, both included). */
+  morningPlan?: { from: string; until: string } | null;
 }
 
 const REFRESH_KEY = 'dua.refreshToken';
