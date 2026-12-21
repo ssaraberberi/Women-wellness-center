@@ -25,7 +25,8 @@ async function main() {
   if (!b) throw new Error('No such booking');
   if (b.status !== 'BOOKED') throw new Error(`Booking is ${b.status}`);
   if (b.walletId || b.creditsUsed > 0) throw new Error('This booking already uses a package');
-  if (b.order?.payments.some((p) => p.status === 'COMPLETED')) throw new Error('Its order has a payment: refund it at the desk first');
+  // A payment of 0 L (a single class given free) has nothing to refund: the order stays as it is.
+  if (b.order?.payments.some((p) => p.status === 'COMPLETED' && p.amount > 0)) throw new Error('Its order has a payment: refund it at the desk first');
   const credits = b.session.classType.creditsRequired;
   let left = await usableCredits(prisma, b.userId, b.session.startsAt);
   const over = b.session.endsAt <= new Date();
@@ -42,7 +43,7 @@ async function main() {
 
   console.log(APPLY ? 'Applying:' : 'Preview — nothing is changed without --apply:');
   console.log(`  ${b.user.profile?.firstName} ${b.user.profile?.lastName} · ${b.session.classType.name} ${formatStudio(b.session.startsAt, 'EEE d LLL HH:mm')}`);
-  console.log(`  order ${b.order ? `${b.order.reference} ${b.order.status} ${b.order.total} L → CANCELLED` : '—'}`);
+  console.log(`  order ${b.order ? `${b.order.reference} ${b.order.status} ${b.order.total} L${b.order.status === 'PENDING' ? ' → CANCELLED' : ' (kept)'}` : '—'}`);
   if (sameDay) console.log(`  package "${sameDay.nameSnapshot}" bought ${formatStudio(sameDay.startsAt!, 'd LLL HH:mm')} → starts ${formatStudio(dayStart, 'd LLL HH:mm')} (end unchanged)`);
   console.log(`  package sessions usable on that date: ${left} → ${left - credits}${over ? '; marked present' : ''}`);
   if (left < credits) throw new Error('She has no usable session in a package for that date. Nothing changed.');
