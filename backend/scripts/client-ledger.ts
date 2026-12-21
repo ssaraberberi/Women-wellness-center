@@ -5,7 +5,11 @@ import { formatStudio } from '../src/lib/time.js';
 const f = (d: Date | null | undefined) => (d ? formatStudio(d, 'EEE d LLL HH:mm') : '—');
 
 async function main() {
-  const [first, ...rest] = (process.env.NAME ?? '').trim().split(/\s+/);
+  for (const name of (process.env.NAME ?? '').split(',')) await one(name);
+}
+
+async function one(name: string) {
+  const [first, ...rest] = name.trim().split(/\s+/);
   const users = await prisma.user.findMany({
     where: { role: 'CLIENT', profile: { firstName: { equals: first, mode: 'insensitive' }, ...(rest.length ? { lastName: { contains: rest.join(' '), mode: 'insensitive' } } : {}) } },
     include: { profile: true },
