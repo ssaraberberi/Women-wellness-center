@@ -16,6 +16,8 @@ import { colors, space } from '@/theme';
 interface ClientDetail {
   id: string;
   name: string;
+  firstName: string;
+  lastName: string;
   email: string | null;
   username: string | null;
   phone: string | null;
@@ -34,7 +36,7 @@ interface ClientDetail {
 }
 
 // Sessions come only from selling a package; there is no manual add / deduct.
-type Panel = null | 'sell' | 'note' | 'visit';
+type Panel = null | 'sell' | 'note' | 'visit' | 'edit';
 
 /** Everything about one client, and what the desk can do for her. */
 export default function AdminClient() {
@@ -60,6 +62,19 @@ export default function AdminClient() {
   const discount = selected && discType && discValue ? manualDiscountAmount(selected.price, discType, Number(discValue)) : 0;
   const [paidMethod, setPaidMethod] = useState<'CASH' | null>('CASH'); // the studio takes cash only
   const [note, setNote] = useState('');
+  // Her details, edited in place: name, email (she can then sign in with it too) and phone.
+  const [edit, setEdit] = useState({ firstName: '', lastName: '', email: '', phone: '' });
+  const openEdit = () => {
+    if (panel === 'edit') return setPanel(null);
+    setEdit({ firstName: c?.firstName ?? '', lastName: c?.lastName ?? '', email: c?.email ?? '', phone: c?.phone ?? '' });
+    setPanel('edit');
+  };
+  const saveEdit = () => {
+    const body: Record<string, string> = { firstName: edit.firstName.trim(), lastName: edit.lastName.trim() };
+    if (edit.email.trim() && edit.email.trim() !== (c?.email ?? '')) body.email = edit.email.trim();
+    if (edit.phone.trim() && edit.phone.trim() !== (c?.phone ?? '')) body.phone = edit.phone.trim();
+    run.mutate(() => api('PATCH', `/admin/clients/${id}`, { body }));
+  };
   const [noteService, setNoteService] = useState(false);
   // A day she came, written in afterwards: one of that day's classes, or just the day.
   const [visitDay, setVisitDay] = useState(addDays(todayISO(), -1));
@@ -153,7 +168,19 @@ export default function AdminClient() {
       <Row style={{ flexWrap: 'wrap' }}>
         <Button small icon="shopping-bag" title={t('assignPackage')} onPress={() => setPanel(panel === 'sell' ? null : 'sell')} />        <Button small variant="secondary" icon="check-circle" title={t('addVisit')} onPress={() => setPanel(panel === 'visit' ? null : 'visit')} />
         <Button small variant="secondary" icon="edit-3" title={t('addNote')} onPress={() => setPanel(panel === 'note' ? null : 'note')} />
+        <Button small variant="secondary" icon="user" title={t('editDetails')} onPress={openEdit} />
       </Row>
+
+      {panel === 'edit' ? (
+        <Card style={{ marginTop: space.md }}>
+          <Field label={t('firstName')} value={edit.firstName} onChangeText={(v) => setEdit({ ...edit, firstName: v })} />
+          <Field label={t('lastName')} value={edit.lastName} onChangeText={(v) => setEdit({ ...edit, lastName: v })} />
+          <Field label={t('email')} value={edit.email} onChangeText={(v) => setEdit({ ...edit, email: v })} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} placeholder="emri@email.com" />
+          <Field label={t('phone')} value={edit.phone} onChangeText={(v) => setEdit({ ...edit, phone: v })} keyboardType="phone-pad" placeholder="069 123 4567" />
+          <Text variant="small" style={{ marginBottom: space.sm }}>{t('editDetailsHint')}</Text>
+          <Button title={t('save')} disabled={!edit.firstName.trim()} loading={run.isPending} onPress={saveEdit} />
+        </Card>
+      ) : null}
 
       {panel === 'sell' ? (
         <Card style={{ marginTop: space.md }}>

@@ -263,6 +263,8 @@ const dict = {
   waitlistAlerts: ['Lista e pritjes', 'Waiting list'],
   marketing: ['Oferta dhe lajme', 'Offers and news'],
   morningPlan: ['Abonim paradite', 'Morning plan'],
+  editDetails: ['Ndrysho të dhënat', 'Edit details'],
+  editDetailsHint: ['Me email-in e ri ajo mund të hyjë edhe me email + kodin DUA.', 'With the new email she can also sign in with it and her DUA code.'],
   morningPlanShort: ['Paradite', 'Mornings'],
   morningPlanHint: ['Rezervon vetëm klasat që fillojnë {hours}. Ti mund ta rezervosh edhe jashtë këtyre orëve.', 'She books only classes starting {hours}. You can still book her outside these hours.'],
   morningPlanSettingsHint: ['Klientet me abonim paradite rezervojnë vetëm klasat që fillojnë brenda këtyre orëve (të dyja përfshirë).', 'Clients on a morning plan book only classes starting within these hours (both included).'],
