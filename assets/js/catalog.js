@@ -338,6 +338,8 @@
       /* The panel's own introduction is the page's prose, not package
          data, so it stays; everything else was a package and goes. */
       var lede = panel.querySelector('.panel__lede');
+      /* Page prose that stays below the packages (the Daytime prices). */
+      var keep = Array.prototype.slice.call(panel.querySelectorAll(':scope > .panel__keep'));
       panel.innerHTML = '';
       if (lede) panel.appendChild(lede);
 
@@ -360,6 +362,7 @@
         list.forEach(function (p) { grid.appendChild((kind === 'spa' ? treatCard : comboCard)(p)); });
       }
       panel.appendChild(grid);
+      keep.forEach(function (k) { panel.appendChild(k); });
     });
 
     /* Whichever tab is first with something behind it is the one that

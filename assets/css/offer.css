@@ -73,3 +73,13 @@ body.offer main{padding-top:var(--nav-h)}
   .of-cta .ed-btn{flex:1 1 100%}
   .promo-bar{font-size:10px;letter-spacing:.12em}
 }
+
+/* ---------- Daytime prices in the memberships section ---------- */
+.daytime{margin-top:clamp(40px,5vw,64px)}
+.daytime__note{margin:6px 0 4px;font-size:14px;color:var(--taupe)}
+.daytime .single{grid-template-columns:minmax(0,1fr) auto}
+.daytime .single__name span + span{display:block;font-family:var(--sans);font-size:13px;letter-spacing:0;text-transform:none;color:var(--taupe);margin-top:4px}
+.daytime .single__name span{margin-left:0}
+.daytime .single__name span:first-child{color:var(--ink)}
+.daytime .panel__sub{margin-top:0}
+.daytime .single__price{grid-column:2;grid-row:1;align-self:center;text-align:right}
