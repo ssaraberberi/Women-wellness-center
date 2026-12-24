@@ -11,7 +11,7 @@ import { Alert } from '@/lib/alert';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth-store';
 import { SPA_ENABLED } from '@/lib/features';
-import { addDays, lek, partOfDay, time, tirane, todayISO } from '@/lib/format';
+import { addDays, lek, time, tirane, todayISO } from '@/lib/format';
 import { useT } from '@/lib/i18n';
 import { photo } from '@/lib/images';
 import { arrange, nearestSuggested } from '@/lib/slots';
@@ -72,11 +72,11 @@ function PilatesTimetable() {
     () => (q.data ?? []).filter((s) => Date.parse(s.endsAt) > now && (!onlyAvailable || s.available > 0 || s.myBookingId)),
     [q.data, onlyAvailable, now],
   );
-  // Classes someone has booked come first, as "Suggested for you"; morning / afternoon otherwise.
+  // Classes someone has booked come first, as "Suggested for you"; otherwise one plain list by time.
   const { suggested, others, grouped } = arrange(list, now);
   const groups: Group[] = grouped
     ? [{ p: 'suggestedForYou', items: suggested }, { p: 'otherTimes', items: others }]
-    : (['morning', 'afternoon'] as const).map((p) => ({ p, items: list.filter((s) => partOfDay(s.startsAt) === p) })).filter((g) => g.items.length);
+    : list.length ? [{ p: 'all', items: list }] : [];
   const filtersOn = onlyAvailable;
 
   /* She opened a class nobody has booked: once per class, offer the nearest
@@ -127,12 +127,12 @@ function PilatesTimetable() {
   );
 }
 
-type Group = { p: 'morning' | 'afternoon' | 'suggestedForYou' | 'otherTimes'; items: SessionDto[] };
+type Group = { p: 'all' | 'suggestedForYou' | 'otherTimes'; items: SessionDto[] };
 
 function SessionGroups({ groups, now, outside, onOpen, refreshing, onRefresh }: { groups: Group[]; now: number; outside: (s: SessionDto) => boolean; onOpen: (id: string) => void; refreshing: boolean; onRefresh: () => void }) {
   const { t } = useT();
-  // The suggested classes carry their own tag, so their group needs no heading.
-  const rows = groups.flatMap((g) => [...(g.p === 'suggestedForYou' ? [] : [{ kind: 'h' as const, key: g.p, p: g.p }]), ...g.items.map((s) => ({ kind: 's' as const, key: s.id, s, suggested: g.p === 'suggestedForYou' }))]);
+  // The suggested classes carry their own tag, and the plain list needs no heading.
+  const rows = groups.flatMap((g) => [...(g.p === 'suggestedForYou' || g.p === 'all' ? [] : [{ kind: 'h' as const, key: g.p, p: g.p }]), ...g.items.map((s) => ({ kind: 's' as const, key: s.id, s, suggested: g.p === 'suggestedForYou' }))]);
   return (
     <FlatList
       data={rows}
