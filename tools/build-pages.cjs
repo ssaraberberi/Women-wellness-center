@@ -32,9 +32,10 @@ const LIVE_API = process.env.CATALOGUE_FROM || SITE;
 const PAGES = [
   { src: 'src/index.html', sq: { file: 'index.html', url: '/' }, en: { file: 'en/index.html', url: '/en' } },
   { src: 'src/spa/index.html', sq: { file: 'spa/index.html', url: '/spa' }, en: { file: 'en/spa/index.html', url: '/en/spa' } },
+  { src: 'src/janar/index.html', sq: { file: 'janar/index.html', url: '/janar' }, en: { file: 'en/janar/index.html', url: '/en/janar' } },
 ];
 /* Internal links that have an English twin. */
-const TWINS = { '/': '/en', '/spa': '/en/spa' };
+const TWINS = { '/': '/en', '/spa': '/en/spa', '/janar': '/en/janar' };
 /* Scripts that draw content Google should see; everything else waits for the visitor. */
 const RUN = ['i18n.js', 'catalog.js', 'spa.js'];
 
