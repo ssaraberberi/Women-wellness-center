@@ -1089,7 +1089,7 @@ model AuditLog {
 model StudioSettings {
   id                    Int      @id @default(1)
   studioName            String   @default("DUA Pilates & SPA") @map("studio_name")
-  address               String   @default("Rruga Anton Lufi, Komuna e Parisit, Tiranë")
+  address               String   @default("Rruga Petro Korcari, Komuna e Parisit, Tiranë")
   phone                 String   @default("+355 69 710 4072")
   instagram             String   @default("@dua_pilates_spa")
   timezone              String   @default("Europe/Tirane")

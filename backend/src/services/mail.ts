@@ -57,7 +57,7 @@ export function brandedEmail(opts: { heading: string; lines: string[]; code?: st
         ${code}${details}
       </td></tr>
       <tr><td style="padding-top:20px;border-top:1px solid #EADCCF;font-size:12px;color:#8A6F66;line-height:1.5">
-        ${esc(opts.footer)}<br>Rruga Anton Lufi, Komuna e Parisit, Tiranë · @dua_pilates_spa
+        ${esc(opts.footer)}<br>Rruga Petro Korcari, Komuna e Parisit, Tiranë · @dua_pilates_spa
       </td></tr>
     </table>
   </td></tr></table></body></html>`;
