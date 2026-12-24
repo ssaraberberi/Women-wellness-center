@@ -1,3 +1,4 @@
+import { AccountGate } from '@/components/AccountGate';
 import Feather from '@expo/vector-icons/Feather';
 import { useQuery } from '@tanstack/react-query';
 import * as Calendar from 'expo-calendar';
@@ -15,7 +16,7 @@ import { loc, type SessionDetail } from '@/lib/types';
 import { colors, radius, space } from '@/theme';
 
 /** "Rezervimi u krye": what was booked, and a way to put it in the phone's calendar. */
-export default function Booked() {
+function BookedScreen() {
   const { kind, sessionId, title, startsAt, endsAt, subtitle, image } = useLocalSearchParams<{
     kind: 'class' | 'spa';
     sessionId?: string;
@@ -108,3 +109,13 @@ const styles = StyleSheet.create({
   check: { width: 76, height: 76, borderRadius: 38, borderWidth: 2, borderColor: colors.wine, alignItems: 'center', justifyContent: 'center' },
   img: { width: 84, height: 96, borderRadius: radius.md },
 });
+
+/** Hers alone: a guest is asked to sign in first. */
+export default function Booked() {
+  const { t } = useT();
+  return (
+    <AccountGate title={t('tabMyClasses')} body={t('myClassesGuestBody')} here="/client/classes" back>
+      <BookedScreen />
+    </AccountGate>
+  );
+}

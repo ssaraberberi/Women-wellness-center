@@ -26,6 +26,8 @@ export async function restoreSession() {
 
 export async function completeSignIn(tokens: { accessToken: string; refreshToken: string }) {
   await useAuth.getState().setTokens(tokens.accessToken, tokens.refreshToken);
+  // What was read as a guest (no "my booking", no credits) is read again as her.
+  queryClient.clear();
   await loadMe();
   void registerForPush();
 }

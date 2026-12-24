@@ -7,8 +7,9 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Alert } from '@/lib/alert';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { DateStrip } from '@/components/DateStrip';
-import { Badge, Button, Chip, EmptyState, ErrorState, Gap, OfflineBanner, Row, SkeletonList, Text } from '@/components/ui';
+import { Badge, Button, Chip, EmptyState, ErrorState, Gap, OfflineBanner, Row, SkeletonList, Text, READABLE_WIDTH } from '@/components/ui';
 import { api, newIdempotencyKey } from '@/lib/api';
+import { useIsGuest, useRequireAccount } from '@/lib/guest';
 import { addDays, lek, longDate, time, todayISO } from '@/lib/format';
 import { errorText, useT } from '@/lib/i18n';
 import { photo } from '@/lib/images';
@@ -24,13 +25,16 @@ export default function TreatmentBooking() {
   const [therapistId, setTherapistId] = useState<string | null>(null);
   const [slot, setSlot] = useState<Slot | null>(null);
   const key = useRef(newIdempotencyKey());
+  const guest = useIsGuest();
+  const requireAccount = useRequireAccount();
 
   const tq = useQuery({ queryKey: ['treatment', id], queryFn: () => api<Treatment>('GET', `/spa/treatments/${id}`) });
   const sq = useQuery({
     queryKey: ['slots', id, date, therapistId],
     queryFn: () => api<Slot[]>('GET', `/spa/availability?treatmentId=${id}&date=${date}${therapistId ? `&therapistId=${therapistId}` : ''}`),
   });
-  const memberships = useQuery({ queryKey: ['memberships'], queryFn: () => api<any>('GET', '/me/memberships') });
+  // Her packages may cover it; a guest has none, so nothing is asked.
+  const memberships = useQuery({ queryKey: ['memberships'], queryFn: () => api<any>('GET', '/me/memberships'), enabled: !guest });
   const tr = tq.data;
   const covered = (memberships.data?.purchases ?? []).some(
     (p: any) => p.status === 'ACTIVE' && p.spa.some((e: any) => e.remaining > 0 && (e.name === tr?.name || e.name === tr?.category)),
@@ -67,7 +71,7 @@ export default function TreatmentBooking() {
             </Pressable>
           </SafeAreaView>
         </View>
-        <View style={{ padding: space.xl }}>
+        <View style={{ padding: space.xl, width: '100%', maxWidth: READABLE_WIDTH, alignSelf: 'center' }}>
           {tq.isPending ? (
             <SkeletonList count={3} height={40} />
           ) : !tr ? (
@@ -137,7 +141,11 @@ export default function TreatmentBooking() {
               {longDate(slot.startsAt, lang)} · {time(slot.startsAt)} · {slot.therapists[0]?.name} · {covered ? t('coveredByPackage') : `${t('payOnSite')} ${lek(tr.price)}`}
             </Text>
           ) : null}
-          <Button title={t('confirmSpa')} onPress={() => book.mutate()} disabled={!slot} loading={book.isPending} />
+          {guest ? (
+            <Button title={t('signInToBookSpa')} onPress={() => requireAccount({ pathname: '/client/treatment/[id]', params: { id } })} />
+          ) : (
+            <Button title={t('confirmSpa')} onPress={() => book.mutate()} disabled={!slot} loading={book.isPending} />
+          )}
         </SafeAreaView>
       ) : null}
     </View>

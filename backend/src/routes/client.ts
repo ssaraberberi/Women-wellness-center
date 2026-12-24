@@ -27,11 +27,11 @@ const sourceOf = (req: { headers: Record<string, unknown> }) => (String(req.head
 export async function clientRoutes(app: FastifyInstance) {
   // ─────────────── catalogue ───────────────
 
-  route(app, { method: 'GET', url: '/class-types', access: 'user', summary: 'Pilates formats', tags: ['classes'] }, () =>
+  route(app, { method: 'GET', url: '/class-types', access: 'optional', summary: 'Pilates formats', tags: ['classes'] }, () =>
     prisma.classType.findMany({ where: { active: true }, orderBy: { name: 'asc' } }),
   );
 
-  route(app, { method: 'GET', url: '/instructors', access: 'user', summary: 'Instructors, for filtering', tags: ['classes'] }, async () => {
+  route(app, { method: 'GET', url: '/instructors', access: 'optional', summary: 'Instructors, for filtering', tags: ['classes'] }, async () => {
     const rows = await prisma.staffProfile.findMany({ where: { active: true, isInstructor: true, user: { status: { in: ['ACTIVE', 'INVITED'] } } }, include: { user: { include: { profile: true } } } });
     return rows.map((r) => ({ id: r.userId, name: personName(r.user.profile, ''), bio: r.bio }));
   });
@@ -41,7 +41,7 @@ export async function clientRoutes(app: FastifyInstance) {
     {
       method: 'GET',
       url: '/sessions',
-      access: 'user',
+      access: 'optional',
       summary: 'Classes between two studio dates, with places left and my booking',
       tags: ['classes'],
       query: z.object({
@@ -54,7 +54,7 @@ export async function clientRoutes(app: FastifyInstance) {
         onlyAvailable: z.coerce.boolean().optional(),
       }),
     },
-    async ({ user, query }) => {
+    async ({ viewer, query }) => {
       const from = studioDayRange(query.from).from;
       const to = studioDayRange(query.to ?? query.from).to;
       if (+to - +from > 45 * 86_400_000) throw E.badRequest('VALIDATION', 'At most 45 days at a time');
@@ -70,17 +70,19 @@ export async function clientRoutes(app: FastifyInstance) {
         include: sessionInclude,
         orderBy: { startsAt: 'asc' },
       });
-      const list = await sessionsForUser(rows, user.id);
+      const list = await sessionsForUser(rows, viewer?.id);
       return query.onlyAvailable ? list.filter((s) => s.available > 0) : list;
     },
   );
 
-  route(app, { method: 'GET', url: '/sessions/:id', access: 'user', summary: 'One class, with what booking it would cost me', tags: ['classes'], params: zIdParams }, async ({ user, params }) => {
+  route(app, { method: 'GET', url: '/sessions/:id', access: 'optional', summary: 'One class, with what booking it would cost me', tags: ['classes'], params: zIdParams }, async ({ viewer, params }) => {
     const row = await prisma.classSession.findUnique({ where: { id: params.id }, include: sessionInclude });
-    if (!row) throw E.notFound('Class');
-    const [s] = await sessionsForUser([row], user.id);
+    // Classes without an instructor are off, and cancelled ones are not shown to anyone browsing.
+    if (!row || (!viewer && (!row.instructorId || row.status === 'CANCELLED'))) throw E.notFound('Class');
+    const [s] = await sessionsForUser([row], viewer?.id);
     const settings = await getSettings();
-    const credits = await usableCredits(prisma, user.id, row.startsAt);
+    // A guest has no packages: nothing of anyone's is looked up.
+    const credits = viewer ? await usableCredits(prisma, viewer.id, row.startsAt) : 0;
     return {
       ...s,
       instructorBio: row.instructor?.bio ?? null,
@@ -89,9 +91,11 @@ export async function clientRoutes(app: FastifyInstance) {
       // Booking one class without a package (paid at the studio); null when no price is set up.
       singlePrice: await singleClassProduct(prisma).then((p) => p.price, () => null),
       // A DUO that comes together: who she would book with, and what each has left.
-      duo: await duoWallets(prisma, user.id, row.startsAt, row.classType.creditsRequired).then((d) =>
-        d ? { partner: d.partner.name, mine: d.mine.remaining, theirs: d.partner.wallet.remaining } : null,
-      ),
+      duo: viewer
+        ? await duoWallets(prisma, viewer.id, row.startsAt, row.classType.creditsRequired).then((d) =>
+            d ? { partner: d.partner.name, mine: d.mine.remaining, theirs: d.partner.wallet.remaining } : null,
+          )
+        : null,
       freeCancelUntil: lastFreeCancel(row.startsAt, settings),
       lateCancelKeepsCredit: settings.lateCancelKeepsCredit,
       waitlistEnabled: settings.waitlistEnabled,
@@ -245,7 +249,7 @@ export async function clientRoutes(app: FastifyInstance) {
 
   // ─────────────── memberships ───────────────
 
-  route(app, { method: 'GET', url: '/products', access: 'user', summary: 'Packages for sale', tags: ['memberships'] }, () =>
+  route(app, { method: 'GET', url: '/products', access: 'optional', summary: 'Packages for sale', tags: ['memberships'] }, () =>
     prisma.membershipProduct.findMany({ where: { active: true }, include: { spaItems: { include: { treatment: true } } }, orderBy: [{ sortOrder: 'asc' }, { price: 'asc' }] }),
   );
 
@@ -336,7 +340,7 @@ export async function clientRoutes(app: FastifyInstance) {
     prisma.creditTransaction.findMany({ where: { userId: user.id }, orderBy: { createdAt: 'desc' }, take: 200 }),
   );
 
-  route(app, { method: 'GET', url: '/announcements', access: 'user', summary: 'Studio news and offers', tags: ['public'] }, () => {
+  route(app, { method: 'GET', url: '/announcements', access: 'optional', summary: 'Studio news and offers', tags: ['public'] }, () => {
     const now = new Date();
     return prisma.announcement.findMany({ where: { active: true, startsAt: { lte: now }, OR: [{ endsAt: null }, { endsAt: { gt: now } }] }, orderBy: { startsAt: 'desc' } });
   });
@@ -345,11 +349,11 @@ export async function clientRoutes(app: FastifyInstance) {
 
   route(
     app,
-    { method: 'GET', url: '/spa/treatments', access: 'user', summary: 'SPA treatments', tags: ['spa'], query: z.object({ category: z.string().optional() }) },
+    { method: 'GET', url: '/spa/treatments', access: 'optional', summary: 'SPA treatments', tags: ['spa'], query: z.object({ category: z.string().optional() }) },
     ({ query }) => prisma.spaTreatment.findMany({ where: { active: true, category: query.category }, orderBy: [{ category: 'asc' }, { durationMin: 'asc' }] }),
   );
 
-  route(app, { method: 'GET', url: '/spa/treatments/:id', access: 'user', summary: 'One treatment, with who can perform it', tags: ['spa'], params: zIdParams }, async ({ params }) => {
+  route(app, { method: 'GET', url: '/spa/treatments/:id', access: 'optional', summary: 'One treatment, with who can perform it', tags: ['spa'], params: zIdParams }, async ({ params }) => {
     const t = await prisma.spaTreatment.findUnique({
       where: { id: params.id },
       include: { qualifications: { where: { therapist: { active: true } }, include: { therapist: { include: { user: { include: { profile: true } } } } } } },
@@ -364,7 +368,7 @@ export async function clientRoutes(app: FastifyInstance) {
     {
       method: 'GET',
       url: '/spa/availability',
-      access: 'user',
+      access: 'optional',
       summary: 'Free start times for a treatment on a day',
       tags: ['spa'],
       query: z.object({ treatmentId: z.uuid(), date: zDate, therapistId: z.uuid().optional() }),

@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import { Alert } from '@/lib/alert';
 import { Button, Card, ErrorState, Field, Gap, Header, KeyValue, Notice, PhoneField, Row, Screen, SkeletonList, Text } from '@/components/ui';
 import { api, newIdempotencyKey } from '@/lib/api';
+import { useIsGuest, useRequireAccount } from '@/lib/guest';
 import { lek } from '@/lib/format';
 import { errorText, useT } from '@/lib/i18n';
 import { checkPhone } from '@/lib/phone';
@@ -22,6 +23,8 @@ export default function PackageDetail() {
   const router = useRouter();
   const qc = useQueryClient();
   const { t, lang } = useT();
+  const guest = useIsGuest();
+  const requireAccount = useRequireAccount();
   const q = useQuery({ queryKey: ['products'], queryFn: () => api<Product[]>('GET', '/products') });
   const cat = useQuery({ queryKey: ['catalogue'], queryFn: () => api<Catalogue>('GET', '/public/catalogue') });
   const offer = offerId ? cat.data?.offers.find((o) => o.id === offerId) : undefined;
@@ -76,7 +79,15 @@ export default function PackageDetail() {
   return (
     <Screen
       edges={['top']}
-      footer={p ? <Button title={`${t('buy')} · ${lek(price)}`} onPress={() => order.mutate()} loading={order.isPending} disabled={!ready} /> : undefined}
+      footer={
+        p ? (
+          guest ? (
+            <Button title={`${t('signInToBuy')} · ${lek(price)}`} onPress={() => requireAccount({ pathname: '/client/package/[id]', params: offerId ? { id, offerId } : { id } })} />
+          ) : (
+            <Button title={`${t('buy')} · ${lek(price)}`} onPress={() => order.mutate()} loading={order.isPending} disabled={!ready} />
+          )
+        ) : undefined
+      }
     >
       <Header title={p ? (offer ? `${loc(lang, offer.title, offer.titleEn)}${offer.kind === 'BUNDLE' ? '' : ` · ${loc(lang, p.name, p.nameEn)}`}` : loc(lang, p.name, p.nameEn)) : ''} back />
       {loading ? (
@@ -99,8 +110,8 @@ export default function PackageDetail() {
               <Text variant="small" style={{ color: colors.inkSoft }}>{loc(lang, p.terms, p.termsEn)}</Text>
             </>
           ) : null}
-          {needsPartner ? personFields(partner, setPartner, t('duoPartner'), t('duoPartnerHint')) : null}
-          {needsFriend ? personFields(friend, setFriend, t('friend'), t('friendHint')) : null}
+          {needsPartner && !guest ? personFields(partner, setPartner, t('duoPartner'), t('duoPartnerHint')) : null}
+          {needsFriend && !guest ? personFields(friend, setFriend, t('friend'), t('friendHint')) : null}
           <Gap h={space.xl} />
           <Card>
             <Row style={{ justifyContent: 'space-between' }}>
@@ -120,7 +131,7 @@ export default function PackageDetail() {
           </Card>
           <Gap h={space.md} />
           <Notice icon="info" text={t('creditsAfterPay')} />
-          {(needsPartner && !personOk(partner)) || (needsFriend && offer?.friendRequired && !personOk(friend)) ? (
+          {!guest && ((needsPartner && !personOk(partner)) || (needsFriend && offer?.friendRequired && !personOk(friend))) ? (
             <>
               <Gap h={space.sm} />
               <Notice icon="user" tone="warning" text={t('otherPersonName')} />

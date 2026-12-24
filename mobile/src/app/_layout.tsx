@@ -18,7 +18,9 @@ void SplashScreen.preventAutoHideAsync();
 
 /**
  * One app, three experiences. Which one opens is decided by the role the API
- * gives the signed-in account — never by anything chosen in the app.
+ * gives the signed-in account — never by anything chosen in the app. Without
+ * an account the client app opens as a guest: everything to look at, nothing
+ * of anyone's.
  */
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({ Fraunces_500Medium, Fraunces_400Regular_Italic, DMSans_400Regular, DMSans_500Medium, DMSans_600SemiBold });
@@ -58,7 +60,8 @@ export default function RootLayout() {
         <Stack.Protected guard={!role}>
           <Stack.Screen name="(auth)" />
         </Stack.Protected>
-        <Stack.Protected guard={role === 'CLIENT'} redirectTo="/">
+        {/* The client app is open to guests too: they browse, and sign in only to book, buy or see their own. */}
+        <Stack.Protected guard={!role || role === 'CLIENT'} redirectTo="/">
           <Stack.Screen name="client" />
         </Stack.Protected>
         <Stack.Protected guard={role === 'STAFF'} redirectTo="/">

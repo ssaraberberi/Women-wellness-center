@@ -1,3 +1,4 @@
+import { AccountGate } from '@/components/AccountGate';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -41,7 +42,7 @@ interface SpaItem {
 
 type ListItem = { type: 'class'; at: string; b: BookingItem } | { type: 'spa'; at: string; a: SpaItem };
 
-export default function MyClasses() {
+function MyClassesScreen() {
   const { t } = useT();
   const [scope, setScope] = useState<Scope>('upcoming');
   const router = useRouter();
@@ -195,3 +196,13 @@ const styles = StyleSheet.create({
   card: { flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.lg, marginBottom: space.sm, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
   date: { width: 50, height: 56, borderRadius: radius.md, backgroundColor: colors.card, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
 });
+
+/** Hers alone: a guest is asked to sign in first. */
+export default function MyClasses() {
+  const { t } = useT();
+  return (
+    <AccountGate title={t('tabMyClasses')} body={t('myClassesGuestBody')} here="/client/classes">
+      <MyClassesScreen />
+    </AccountGate>
+  );
+}

@@ -6,8 +6,9 @@ import { useRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Alert } from '@/lib/alert';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Badge, Button, ErrorState, Gap, KeyValue, Notice, OfflineBanner, Row, SkeletonList, Text } from '@/components/ui';
+import { Badge, Button, ErrorState, Gap, KeyValue, Notice, OfflineBanner, Row, SkeletonList, Text, READABLE_WIDTH } from '@/components/ui';
 import { api, newIdempotencyKey } from '@/lib/api';
+import { useIsGuest, useRequireAccount } from '@/lib/guest';
 import { longDate, time, whenShort } from '@/lib/format';
 import { errorText, useT } from '@/lib/i18n';
 import { photo } from '@/lib/images';
@@ -23,6 +24,8 @@ export default function ClassDetail() {
   const { t, lang } = useT();
   const slotText = useSlotText();
   const now = useNow();
+  const guest = useIsGuest();
+  const requireAccount = useRequireAccount();
   const q = useQuery({ queryKey: ['session', id], queryFn: () => api<SessionDetail>('GET', `/sessions/${id}`) });
   // One key per screen visit: a double tap or a retry after a timeout books once.
   const bookKey = useRef(newIdempotencyKey());
@@ -105,7 +108,17 @@ export default function ClassDetail() {
     );
 
   let action: React.ReactNode = null;
-  if (s) {
+  if (s && guest) {
+    // A guest sees the class and its places; booking needs an account, and she comes back here after.
+    const open = s.bookable && s.available > 0;
+    action = (
+      <View style={{ gap: space.sm }}>
+        <Button title={open ? t('signInToBook') : s.available > 0 ? t('bookClass') : t('full')} onPress={() => requireAccount({ pathname: '/client/class/[id]', params: { id: s.id } })} disabled={!open} />
+        {open && s.singlePrice ? <Button variant="ghost" title={t('bookWithoutAccount')} onPress={() => router.push({ pathname: '/guest/[id]', params: { id: s.id } })} /> : null}
+        {open ? <Text variant="small" center style={{ color: colors.inkSoft }}>{t('guestBookNote')}</Text> : null}
+      </View>
+    );
+  } else if (s) {
     if (s.myBookingId) {
       action = <Button variant="danger" title={t('cancelBooking')} onPress={confirmCancel} loading={cancel.isPending} disabled={new Date(s.startsAt) <= new Date()} />;
     } else if (s.myWaitlist?.status === 'OFFERED') {
@@ -149,7 +162,7 @@ export default function ClassDetail() {
             </Pressable>
           </SafeAreaView>
         </View>
-        <View style={{ padding: space.xl }}>
+        <View style={{ padding: space.xl, width: '100%', maxWidth: READABLE_WIDTH, alignSelf: 'center' }}>
           {q.isPending ? (
             <SkeletonList count={4} height={40} />
           ) : !s ? (

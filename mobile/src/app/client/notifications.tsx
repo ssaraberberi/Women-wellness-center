@@ -1,7 +1,9 @@
+import { useT } from '@/lib/i18n';
+import { AccountGate } from '@/components/AccountGate';
 import { useRouter } from 'expo-router';
 import { NotificationsScreen } from '@/components/shared-screens';
 
-export default function ClientNotifications() {
+function ClientNotificationsScreen() {
   const router = useRouter();
   return (
     <NotificationsScreen
@@ -11,5 +13,14 @@ export default function ClientNotifications() {
         else if (n.data?.kind === 'spa') router.push('/client/classes');
       }}
     />
+  );
+}
+/** Hers alone: a guest is asked to sign in first. */
+export default function ClientNotifications() {
+  const { t } = useT();
+  return (
+    <AccountGate title={t('notifications')} body={t('notificationsGuestBody')} here="/client/notifications" back>
+      <ClientNotificationsScreen />
+    </AccountGate>
   );
 }

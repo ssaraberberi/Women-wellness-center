@@ -55,6 +55,9 @@ export function Text({ variant = 'body', style, children, numberOfLines, center,
 
 // ───────────────────────── layout ─────────────────────────
 
+/** The widest a screen's content gets: comfortable on iPad, untouched on a phone. */
+export const READABLE_WIDTH = 720;
+
 export function Screen({
   children,
   scroll = true,
@@ -74,20 +77,20 @@ export function Screen({
 }) {
   const body = scroll ? (
     <ScrollView
-      contentContainerStyle={[padded && styles.padded, { paddingBottom: 40 }]}
+      contentContainerStyle={[padded && styles.padded, styles.readable, { paddingBottom: 40 }]}
       keyboardShouldPersistTaps="handled"
       refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.wine} /> : undefined}
     >
       {children}
     </ScrollView>
   ) : (
-    <View style={[{ flex: 1 }, padded && styles.padded]}>{children}</View>
+    <View style={[{ flex: 1 }, padded && styles.padded, styles.readable]}>{children}</View>
   );
   return (
     <SafeAreaView style={styles.screen} edges={edges}>
       <OfflineBanner />
       {body}
-      {footer ? <View style={styles.footer}>{footer}</View> : null}
+      {footer ? <View style={styles.footer}><View style={styles.readable}>{footer}</View></View> : null}
     </SafeAreaView>
   );
 }
@@ -453,6 +456,8 @@ export function Notice({ text, tone = 'wine', icon = 'info' }: { text: string; t
 }
 
 const styles = StyleSheet.create({
+  // On an iPad (or a wide window) the content keeps a phone-like reading width, centred.
+  readable: { width: '100%', maxWidth: READABLE_WIDTH, alignSelf: 'center' },
   screen: { flex: 1, backgroundColor: colors.bg },
   padded: { paddingHorizontal: space.xl, paddingTop: space.sm },
   footer: { paddingHorizontal: space.xl, paddingTop: space.md, paddingBottom: space.lg, backgroundColor: colors.bg },

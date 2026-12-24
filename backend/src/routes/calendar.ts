@@ -74,27 +74,28 @@ export async function calendarRoutes(app: FastifyInstance) {
     {
       method: 'GET',
       url: '/calendar/days',
-      access: 'user',
+      // A guest browsing the timetable sees which days have classes; "mine" stays 0.
+      access: 'optional',
       summary: 'Per day in a range: classes, places booked, and (client) her own bookings — for marking the month calendar',
       tags: ['classes'],
       query: range,
     },
-    async ({ user, query }) => {
+    async ({ viewer: user, query }) => {
       const { start, end } = bounds(query.from, query.to);
       // A client sees the classes she can book and her own; staff the classes they teach; admins everything.
       const where: Prisma.ClassSessionWhereInput = {
         startsAt: { gte: start, lt: end },
         status: { not: 'CANCELLED' },
         // A class with no instructor is off and marks no day, unless someone is still booked in it.
-        OR: [{ instructorId: { not: null } }, { bookings: { some: { status: 'BOOKED' } } }],
-        ...(user.role === 'STAFF' ? { instructorId: user.id } : {}),
+        OR: user ? [{ instructorId: { not: null } }, { bookings: { some: { status: 'BOOKED' } } }] : [{ instructorId: { not: null } }],
+        ...(user?.role === 'STAFF' ? { instructorId: user.id } : {}),
       };
       const sessions = await prisma.classSession.findMany({
         where,
         select: {
           startsAt: true,
           _count: { select: { bookings: { where: { status: 'BOOKED' } } } },
-          ...(user.role === 'CLIENT' ? { bookings: { where: { userId: user.id, status: 'BOOKED' }, select: { id: true } } } : {}),
+          ...(user?.role === 'CLIENT' ? { bookings: { where: { userId: user.id, status: 'BOOKED' }, select: { id: true } } } : {}),
         },
       });
       const days = new Map<string, { date: string; classes: number; booked: number; mine: number }>();

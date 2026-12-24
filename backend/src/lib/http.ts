@@ -7,8 +7,12 @@ import { authenticate, type AuthUser } from '../services/tokens.js';
 
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
-/** Who may call: nobody signed in, anyone signed in, or a set of roles. */
-type Access = 'public' | 'user' | Role[];
+/**
+ * Who may call: nobody signed in, anyone signed in, or a set of roles.
+ * 'optional': anyone, signed in or not. A guest is `viewer: null`; a token
+ * that is sent is still checked (an expired one is refused, so the app refreshes it).
+ */
+type Access = 'public' | 'optional' | 'user' | Role[];
 
 interface RouteDef<B extends ZodType, Q extends ZodType, P extends ZodType> {
   method: Method;
@@ -28,6 +32,8 @@ export interface Ctx<B, Q, P> {
   query: Q;
   params: P;
   user: AuthUser;
+  /** The signed-in caller, or null for a guest ('optional' routes). */
+  viewer: AuthUser | null;
   req: FastifyRequest;
   reply: FastifyReply;
   lang: 'sq' | 'en';
@@ -64,12 +70,14 @@ export function route<B extends ZodType = ZodType<undefined>, Q extends ZodType 
         body: toJson(def.body),
         querystring: toJson(def.query),
         params: toJson(def.params),
-        security: def.access === 'public' ? [] : [{ bearer: [] }],
+        security: def.access === 'public' ? [] : def.access === 'optional' ? [{}, { bearer: [] }] : [{ bearer: [] }],
       }).filter(([, v]) => v !== undefined),
     ),
     handler: async (req, reply) => {
       let user: AuthUser | null = null;
-      if (def.access !== 'public') {
+      if (def.access === 'optional') {
+        if (req.headers.authorization) user = await authenticate(req.headers.authorization);
+      } else if (def.access !== 'public') {
         user = await authenticate(req.headers.authorization);
         if (Array.isArray(def.access) && !def.access.includes(user.role)) throw E.forbidden();
         // An admin viewing as a team member reads only: every change is refused here, whatever the route.
@@ -90,6 +98,7 @@ export function route<B extends ZodType = ZodType<undefined>, Q extends ZodType 
         query: parse(def.query, req.query, 'query') as z.output<Q>,
         params: parse(def.params, req.params, 'params') as z.output<P>,
         user: user as AuthUser,
+        viewer: user,
         req,
         reply,
         lang,

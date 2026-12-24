@@ -1,3 +1,4 @@
+import { AccountGate } from '@/components/AccountGate';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -38,7 +39,7 @@ interface Tx {
 }
 
 /** Current package, credits, what was bought, and every credit change — the ledger, as the studio sees it. */
-export default function Memberships() {
+function MembershipsScreen() {
   const router = useRouter();
   const qc = useQueryClient();
   const { t, lang, tEnum } = useT();
@@ -130,5 +131,15 @@ export default function Memberships() {
         </>
       )}
     </Screen>
+  );
+}
+
+/** Hers alone: a guest is asked to sign in first. */
+export default function Memberships() {
+  const { t } = useT();
+  return (
+    <AccountGate title={t('myMemberships')} body={t('membershipsGuestBody')} here="/client/memberships" back>
+      <MembershipsScreen />
+    </AccountGate>
   );
 }
