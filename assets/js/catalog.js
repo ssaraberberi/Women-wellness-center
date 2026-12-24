@@ -304,6 +304,46 @@
     wrap.hidden = !box.children.length;
   }
 
+  /* Full day or daytime: one price list at a time, chosen with a switch,
+     rather than both one under the other. */
+  var hours = 'full';
+  function splitByHours(panel) {
+    var day = panel.querySelector(':scope > .daytime');
+    if (!day) return;
+    var lede = panel.querySelector(':scope > .panel__lede');
+    var full = el('div', 'hours-full');
+    Array.prototype.slice.call(panel.children).forEach(function (n) {
+      if (n !== day && n !== lede) full.appendChild(n);
+    });
+    var sw = el('div', 'hours-switch');
+    sw.setAttribute('role', 'group');
+    sw.setAttribute('aria-label', 'Hours');
+    var opts = [['full', 'Full day', '09:00 – 21:00'], ['day', 'Daytime', '09:00 – 15:00']];
+    var btns = opts.map(function (o) {
+      var b = el('button', 'hours-switch__btn');
+      b.type = 'button';
+      b.setAttribute('data-hours', o[0]);
+      b.appendChild(el('span', 'hours-switch__name', o[1]));
+      b.appendChild(el('span', 'hours-switch__time', o[2]));
+      sw.appendChild(b);
+      return b;
+    });
+    function pick(which) {
+      hours = which;
+      full.hidden = which !== 'full';
+      day.hidden = which !== 'day';
+      btns.forEach(function (b) {
+        var on = b.getAttribute('data-hours') === which;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+    btns.forEach(function (b) { b.addEventListener('click', function () { pick(b.getAttribute('data-hours')); }); });
+    panel.insertBefore(sw, day);
+    panel.insertBefore(full, day);
+    pick(location.hash === '#daytime' ? 'day' : hours);
+  }
+
   /* ---------- putting them on the page ---------- */
 
   var show = function (node, on) { if (node) node.hidden = !on; };
@@ -363,6 +403,7 @@
       }
       panel.appendChild(grid);
       keep.forEach(function (k) { panel.appendChild(k); });
+      if (kind === 'pilates') splitByHours(panel);
     });
 
     /* Whichever tab is first with something behind it is the one that
@@ -384,4 +425,17 @@
       if (offers) drawOffers();
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   }
+
+  /* The page arrives with the switch already drawn (the prerendered copy);
+     it works before, or without, the live packages. */
+  (function () {
+    var panel = document.getElementById('panel-pilates');
+    var sw = panel && panel.querySelector(':scope > .hours-switch');
+    var full = panel && panel.querySelector(':scope > .hours-full');
+    if (!sw || !full) return;
+    while (full.firstChild) panel.insertBefore(full.firstChild, full);
+    full.remove();
+    sw.remove();
+    splitByHours(panel);
+  })();
 })();
