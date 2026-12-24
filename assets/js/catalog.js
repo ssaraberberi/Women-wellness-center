@@ -50,7 +50,7 @@
       /* The tabs and the quiz are wired before this answer arrives, so
          they are told when there is finally something to work with. */
       document.dispatchEvent(new CustomEvent('dua:packages'));
-      loadOffers();
+      /* The "current offers" block is off: the studio took the old offers down (Dec 2026). */
     })
     .catch(unavailable);
 
