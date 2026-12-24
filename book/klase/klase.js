@@ -27,6 +27,7 @@ const API = (() => {
 
 /* ---------- words ---------- */
 const SQ = {
+  'Try again': 'Provo sërish',
   'Book a class': 'Rezervo një klasë', 'Booked': 'U rezervua',
   'Pick a day, then a time.': 'Zgjidh një ditë, pastaj orën.',
   'Previous month': 'Muaji i kaluar', 'Next month': 'Muaji tjetër', 'Free places': 'Vende të lira', 'Full': 'Plot',
@@ -308,6 +309,8 @@ function drawPick() {
   const now = Date.now();
   const open = S.sessions.filter(s => s.status === 'SCHEDULED' && new Date(s.endsAt) > now);
   if (!open.length) {
+    // Could not load: the error above says so; offer a retry, not "no classes".
+    if (S.error) { add(h('div.emptybox', null, [h('a.btn.btn--ghost', { href: location.pathname + location.search, text: t('Try again') }), studioLink()])); return; }
     add(h('div.emptybox', null, [h('p', { text: t('No classes are open for booking yet.') }), studioLink()]));
     return;
   }

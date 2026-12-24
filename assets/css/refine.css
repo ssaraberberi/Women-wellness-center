@@ -1,0 +1,81 @@
+/* ============================================================
+   DUA — refinement layer (December 2026)
+   ------------------------------------------------------------
+   Loaded last on the homepage, /janar and /spa. It changes no
+   layout or logic; it settles details:
+     · wine, not black, for the actions (the brand colour);
+     · script type kept for a few titles, the rest in italic serif;
+     · calmer, quicker reveals, so nothing waits invisible;
+     · one grade on the photographs;
+     · quieter price list controls and flags;
+     · touch targets and focus rings.
+   ============================================================ */
+
+/* ---------- motion: shorter, smaller, never long-hidden ---------- */
+.js [data-reveal],.js [data-reveal-lines]{transform:translateY(10px);transition:opacity .7s var(--ease),transform .8s var(--ease)}
+.js [data-reveal-img]{transition:opacity .9s var(--ease)}
+.js [data-reveal-img] img{transform:scale(1.02);transition:transform 1.6s var(--ease)}
+
+/* ---------- focus and selection, in wine ---------- */
+:focus-visible{outline:1px solid #481F30;outline-offset:4px}
+body.ed ::selection{background:#481F30;color:#F6F3EE}
+
+/* ---------- homepage ---------- */
+/* Actions in the brand colour; hover goes quiet instead of inverting hard. */
+body.ed .ed-btn{background:var(--wine);border-color:var(--wine);color:var(--ivory);transition:background .35s var(--ease),border-color .35s var(--ease),color .35s var(--ease)}
+body.ed .ed-btn:hover{background:#5B2A3E;border-color:#5B2A3E;color:var(--ivory)}
+body.ed .ed-link{transition:color .3s var(--ease),border-color .3s var(--ease)}
+body.ed .ed-link:hover{color:var(--wine)}
+body.ed .go{color:var(--wine);border-bottom-color:rgba(72,31,48,.3);padding:12px 0 6px}
+body.ed .go:hover{border-color:var(--wine)}
+
+/* The second word of a title, in italic serif where the script would be one too many. */
+.ed-it{font-family:var(--display);font-style:italic;font-weight:300;text-transform:none;letter-spacing:0;font-size:.92em;margin-left:.08em;color:var(--wine)}
+
+/* Method: left-aligned prose reads more easily than a centred block. */
+body.ed .ed-method__text{text-align:left;align-items:flex-start;gap:22px}
+body.ed .ed-method .ed-prose{font-style:normal;font-weight:400;font-size:clamp(19px,1.5vw,22px);line-height:1.55;max-width:31em}
+body.ed .ed-method .ed-facts{max-width:none}
+body.ed .ed-method .ed-facts div{text-align:left;padding-left:0}
+body.ed .ed-label--lg{color:var(--wine)}
+
+/* Class cards: the photograph moves a little on hover, the rest stays still. */
+body.ed .ed-card figure{overflow:hidden}
+body.ed .ed-card img{transition:transform 1.4s var(--ease)}
+@media (hover:hover){ body.ed .ed-card:hover img{transform:scale(1.03)} }
+
+/* One grade for every photograph: a touch warmer, a touch softer. */
+body.ed .ed-sec img,body.ed .tour img,.of-page img{filter:saturate(.9) contrast(.98) sepia(.05)}
+
+/* Price list: wine flag, thin switch, plain sub-lines. */
+body.ed .pack__flag,body.ed .combo__flag{background:transparent;color:var(--wine);border:1px solid rgba(72,31,48,.4);padding:3px 9px}
+.hours-switch{border-color:var(--line);max-width:460px}
+.hours-switch__btn{color:var(--taupe,#7A6F66);padding:12px 10px}
+.hours-switch__btn + .hours-switch__btn{border-left-color:var(--line)}
+.hours-switch__btn.is-on{background:var(--wine,#481F30);color:var(--ivory,#F6F3EE)}
+@media (hover:hover){ .hours-switch__btn:not(.is-on):hover{color:var(--ink)} }
+body.ed .single__name span{font-family:var(--sans);text-transform:none;letter-spacing:0;font-size:14px}
+body.ed .pack__price,body.ed .single__price{font-weight:400}
+
+/* FAQ: the question in sentence case, easier to read than spaced capitals. */
+body.ed .ed-faq summary{font-family:var(--display);font-size:clamp(19px,1.6vw,22px);letter-spacing:0;text-transform:none;font-weight:400}
+body.ed .ed-faq summary::after{top:18px;color:var(--wine)}
+body.ed .ed-faq details p{max-width:36em;color:var(--taupe)}
+
+/* Visit: the map sits level with the facts. */
+body.ed .ed-visit__map iframe{filter:grayscale(1) contrast(.92) brightness(1.03)}
+
+/* Footer: the wordmark a size smaller, the links with room to tap. */
+body.ed .ed-mark--foot .ed-mark__caps{font-size:clamp(72px,10vw,128px)}
+body.ed .ed-foot__links a{padding:8px 0}
+
+/* Promotion bar: one line on a phone. */
+@media (max-width:600px){
+  .promo-bar > span + span{display:none}
+  .promo-bar{gap:10px}
+}
+
+/* ---------- spa page: the same voice in the menu and buttons ---------- */
+.spa-page .nav__links a{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase}
+.spa-page .btn,.spa-page .nav__book{font-size:11.5px;letter-spacing:.2em}
+.spa-page .svc__opt .go,.spa-page .go{padding:12px 0 6px}

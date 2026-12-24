@@ -297,10 +297,10 @@ async function start() {
   const lerp = (a, b, t) => a + (b - a) * t;
   const onScreen = (y, size) => y > -size * 1.5 && y < H + size * 1.5;
   // From the end of the hero to the moment an anchor sits mid-screen.
+  // Quiet version: the objects stay in the hero and leave the screen with it,
+  // so nothing floats over the words further down the page.
   function travel(el) {
-    const y = window.scrollY, heroEnd = M.track, start = heroEnd * 0.86, c = box(el);
-    const end = Math.max(start + 1, y + c.y - H * 0.5);
-    return { t: smooth((y - start) / (end - start)), c, lift: Math.max(0, y - heroEnd) };
+    return { t: 0, c: box(el), lift: Math.max(0, window.scrollY - M.track) };
   }
   // A local object: comes up into place as its anchor enters the screen.
   function arrive(el) {
@@ -314,8 +314,10 @@ async function start() {
   const stretch = { x: 1, v: 0 };
   const A = {
     spring: anchor('spring'), ball: anchor('ball'), dumbbells: anchor('dumbbells'),
-    stones: anchor('stones'), wear: anchor('wear'), socks: anchor('socks'), ring2: anchor('ring2')
+    // Below-the-hero decorations are off: the photographs carry those sections.
+    stones: null, wear: null, socks: null, ring2: null
   };
+  [wear, socks, ring2, ...stones].forEach(o => { o.visible = false; });
   const clock = new THREE.Clock();
   let shown = false, wasAny = true;
 
