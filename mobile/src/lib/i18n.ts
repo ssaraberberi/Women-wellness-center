@@ -28,7 +28,7 @@ const dict = {
   // tabs
   tabHome: ['Home', 'Home'],
   tabBook: ['Rezervo', 'Book'],
-  tabMyClasses: ['Klasa mia', 'My classes'],
+  tabMyClasses: ['Klasat e mia', 'My classes'],
   tabPackages: ['Paketa', 'Packages'],
   tabProfile: ['Profili', 'Profile'],
   tabToday: ['Sot', 'Today'],
