@@ -11,7 +11,7 @@
     "backgroundColor": "#F3ECE4",
     "ios": {
       "bundleIdentifier": "com.duapilatesandspa.app",
-      "supportsTablet": true,
+      "supportsTablet": false,
       "infoPlist": {
         "NSCalendarsUsageDescription": "DUA adds your booked classes and SPA appointments to your calendar when you ask it to.",
         "NSCalendarsFullAccessUsageDescription": "DUA adds your booked classes and SPA appointments to your calendar when you ask it to.",
