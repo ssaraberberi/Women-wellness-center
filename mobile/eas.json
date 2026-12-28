@@ -33,6 +33,14 @@
         "EXPO_PUBLIC_API_URL": "https://api-prod-production-19a0.up.railway.app"
       },
       "channel": "production"
+    },
+    "simulator": {
+      "extends": "production",
+      "distribution": "internal",
+      "autoIncrement": false,
+      "ios": {
+        "simulator": true
+      }
     }
   },
   "submit": {
