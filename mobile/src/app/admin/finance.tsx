@@ -163,6 +163,7 @@ function Expenses({ month }: { month: string }) {
                   <View style={{ flex: 1 }}>
                     <Text variant="heading">{t(`EXP_${l.category}` as TKey)}</Text>
                     <Text variant="small">
+                      {l.currency === 'EUR' && l.amountEur !== null ? `${Number.isInteger(l.amountEur) ? l.amountEur.toLocaleString('en-US') : l.amountEur.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € × ${l.eurRate} · ` : ''}
                       {dateShort(l.paidOn, lang)} · {tEnum(l.method)}
                       {l.note ? ` · ${l.note}` : ''}
                     </Text>

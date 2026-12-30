@@ -11,10 +11,17 @@ export interface FinanceSummary {
 export const EXPENSE_CATEGORIES = ['RENT', 'ELECTRICITY', 'WATER', 'INTERNET', 'SUPPLIES', 'MAINTENANCE', 'TAXES', 'OTHER'] as const;
 export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number];
 
+/** The studio's fixed rate for costs paid in euros (the server uses the same). */
+export const EUR_RATE = 85;
+
 export interface ExpenseLine {
   id: string;
   category: ExpenseCategory;
+  /** Always in lek. */
   amount: number;
+  currency: 'ALL' | 'EUR';
+  amountEur: number | null;
+  eurRate: number | null;
   paidOn: string;
   method: 'CASH' | 'BANK';
   note: string | null;

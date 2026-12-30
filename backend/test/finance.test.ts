@@ -87,6 +87,19 @@ describe('admin finance: takings, staff payouts, profit', () => {
     sum = (await app.inject({ method: 'GET', url: `/admin/finance/summary?month=${month}`, headers: admin.auth })).json();
     expect(sum.profit).toBe(46_000);
     expect(await prisma.auditLog.count({ where: { entityType: 'expense' } })).toBe(4);
+
+    // In euros: converted at 85 lek, the euros and the rate kept beside it.
+    const eur = await app.inject({ method: 'POST', url: '/admin/expenses', headers: admin.auth, payload: { category: 'RENT', currency: 'EUR', amountEur: 350.5, paidOn: today, method: 'BANK' } });
+    expect(eur.statusCode).toBe(200);
+    expect((await app.inject({ method: 'POST', url: '/admin/expenses', headers: admin.auth, payload: { category: 'RENT', currency: 'EUR', paidOn: today } })).statusCode).toBe(400);
+    const eurList = (await app.inject({ method: 'GET', url: `/admin/finance/expenses?month=${month}`, headers: admin.auth })).json();
+    expect(eurList.eurRate).toBe(85);
+    expect(eurList.lines.find((l: { id: string }) => l.id === eur.json().id)).toMatchObject({ currency: 'EUR', amountEur: 350.5, eurRate: 85, amount: 29_793 });
+    sum = (await app.inject({ method: 'GET', url: `/admin/finance/summary?month=${month}`, headers: admin.auth })).json();
+    expect(sum.profit).toBe(46_000 - 29_793);
+    // Back to lek: the euro part goes.
+    await app.inject({ method: 'PUT', url: `/admin/expenses/${eur.json().id}`, headers: admin.auth, payload: { category: 'RENT', amount: 30_000, paidOn: today } });
+    expect(await prisma.expense.findUnique({ where: { id: eur.json().id } })).toMatchObject({ currency: 'ALL', amount: 30_000, amountEurCents: null, eurRate: null });
   });
 
   it('is for admins only', async () => {

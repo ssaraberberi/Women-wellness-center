@@ -5,8 +5,8 @@ import { View } from 'react-native';
 import { Alert } from '@/lib/alert';
 import { Button, Chip, Field, Gap, Header, Notice, Screen, Segmented, SkeletonList, Text } from '@/components/ui';
 import { api } from '@/lib/api';
-import { EXPENSE_CATEGORIES, currentMonth, type ExpenseCategory, type ExpenseLine } from '@/lib/finance';
-import { todayISO } from '@/lib/format';
+import { EUR_RATE, EXPENSE_CATEGORIES, currentMonth, type ExpenseCategory, type ExpenseLine } from '@/lib/finance';
+import { lek, todayISO } from '@/lib/format';
 import { errorText, useT, type TKey } from '@/lib/i18n';
 import { space } from '@/theme';
 
@@ -25,6 +25,7 @@ export default function ExpenseForm() {
   const x = id ? existing.data?.lines.find((l) => l.id === id) : undefined;
 
   const [category, setCategory] = useState<ExpenseCategory | ''>('');
+  const [currency, setCurrency] = useState<'ALL' | 'EUR'>('ALL');
   const [amount, setAmount] = useState('');
   const [paidOn, setPaidOn] = useState(todayISO());
   const [method, setMethod] = useState<'CASH' | 'BANK'>('CASH');
@@ -34,7 +35,8 @@ export default function ExpenseForm() {
   if (x && loadedFor !== x.id) {
     setLoadedFor(x.id);
     setCategory(x.category);
-    setAmount(String(x.amount));
+    setCurrency(x.currency);
+    setAmount(x.currency === 'EUR' && x.amountEur !== null ? String(x.amountEur) : String(x.amount));
     setPaidOn(x.paidOn);
     setMethod(x.method);
     setNote(x.note ?? '');
@@ -45,15 +47,17 @@ export default function ExpenseForm() {
     router.back();
   };
   const save = useMutation({
-    mutationFn: () => api(id ? 'PUT' : 'POST', id ? `/admin/expenses/${id}` : '/admin/expenses', { body: { category, amount: Number(amount), paidOn, method, note: note.trim() || undefined } }),
+    mutationFn: () => api(id ? 'PUT' : 'POST', id ? `/admin/expenses/${id}` : '/admin/expenses', { body: { category, currency, ...(currency === 'EUR' ? { amountEur: eur } : { amount: Number(amount) }), paidOn, method, note: note.trim() || undefined } }),
     onSuccess: done,
     onError: (e) => setError(errorText(e, lang)),
   });
   const remove = useMutation({ mutationFn: () => api('DELETE', `/admin/expenses/${id}`), onSuccess: done, onError: (e) => setError(errorText(e, lang)) });
 
+  // Euros may carry cents: "350,50" or "350.50".
+  const eur = Math.round(Number(amount.replace(',', '.')) * 100) / 100;
   const submit = () => {
     if (!category) return setError(t('expenseType'));
-    if (!Number(amount)) return setError(t('badAmount'));
+    if (currency === 'EUR' ? !(eur > 0) : !Number(amount)) return setError(t('badAmount'));
     if (!/^\d{4}-\d{2}-\d{2}$/.test(paidOn)) return setError(t('badDate'));
     setError(null);
     save.mutate();
@@ -73,7 +77,25 @@ export default function ExpenseForm() {
             ))}
           </View>
           <Gap h={space.lg} />
-          <Field label={t('amountLek')} value={amount} onChangeText={(v) => setAmount(v.replace(/\D/g, '').slice(0, 9))} keyboardType="number-pad" />
+          <Text variant="label">{t('currency')}</Text>
+          <Gap h={space.sm} />
+          <Segmented
+            options={[{ value: 'ALL', label: 'L' }, { value: 'EUR', label: '€' }]}
+            value={currency}
+            onChange={(c) => {
+              setCurrency(c);
+              setAmount('');
+            }}
+          />
+          <Gap h={space.md} />
+          {currency === 'EUR' ? (
+            <>
+              <Field label={t('amountEur')} value={amount} onChangeText={(v) => setAmount(v.replace(/[^\d.,]/g, '').slice(0, 10))} keyboardType="decimal-pad" />
+              {eur > 0 ? <Text variant="small" style={{ marginTop: -space.sm, marginBottom: space.md }}>{t('eurConverted', { lek: lek(Math.round(eur * EUR_RATE)), rate: EUR_RATE })}</Text> : null}
+            </>
+          ) : (
+            <Field label={t('amountLek')} value={amount} onChangeText={(v) => setAmount(v.replace(/\D/g, '').slice(0, 9))} keyboardType="number-pad" />
+          )}
           <Field label={t('paidOnDate')} value={paidOn} onChangeText={setPaidOn} autoCapitalize="none" />
           <Text variant="label">{t('payoutMethod')}</Text>
           <Gap h={space.sm} />

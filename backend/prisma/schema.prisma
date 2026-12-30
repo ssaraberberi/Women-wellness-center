@@ -1132,10 +1132,20 @@ enum ExpenseCategory {
   OTHER
 }
 
+enum ExpenseCurrency {
+  ALL
+  EUR
+}
+
 model Expense {
   id          String          @id @default(uuid()) @db.Uuid
   category    ExpenseCategory
+  /// Always in lek: what the totals and the profit add up.
   amount      Int
+  /// Entered in euros: the euro amount in cents and the rate used (lek per euro).
+  currency    ExpenseCurrency @default(ALL)
+  amountEurCents Int?        @map("amount_eur_cents")
+  eurRate     Int?            @map("eur_rate")
   paidOn      DateTime        @map("paid_on") @db.Date
   method      PayoutMethod    @default(CASH)
   note        String?

@@ -122,6 +122,9 @@ async function expenses(month: string) {
     id: x.id,
     category: x.category,
     amount: x.amount,
+    currency: x.currency,
+    amountEur: x.amountEurCents === null ? null : x.amountEurCents / 100,
+    eurRate: x.eurRate,
     paidOn: fromDbDate(x.paidOn),
     method: x.method,
     note: x.note,
@@ -134,16 +137,34 @@ async function expenses(month: string) {
     c.count += 1;
     byCat.set(l.category, c);
   }
-  return { total: lines.reduce((s, l) => s + l.amount, 0), count: lines.length, byCategory: [...byCat.values()].sort((a, b) => b.total - a.total), lines };
+  return { total: lines.reduce((s, l) => s + l.amount, 0), count: lines.length, byCategory: [...byCat.values()].sort((a, b) => b.total - a.total), eurRate: EUR_RATE, lines };
 }
 
-const expenseBody = z.object({
-  category: z.enum(['RENT', 'ELECTRICITY', 'WATER', 'INTERNET', 'SUPPLIES', 'MAINTENANCE', 'TAXES', 'OTHER']),
-  amount: z.number().int().min(1).max(100_000_000),
-  paidOn: zDate,
-  method: z.enum(['CASH', 'BANK']).default('CASH'),
-  note: z.string().trim().max(300).optional(),
-});
+/** The studio's fixed rate for costs paid in euros: lek per euro. */
+export const EUR_RATE = 85;
+
+const expenseBody = z
+  .object({
+    category: z.enum(['RENT', 'ELECTRICITY', 'WATER', 'INTERNET', 'SUPPLIES', 'MAINTENANCE', 'TAXES', 'OTHER']),
+    currency: z.enum(['ALL', 'EUR']).default('ALL'),
+    // In lek (currency ALL)…
+    amount: z.number().int().min(1).max(100_000_000).optional(),
+    // …or in euros, up to the cent (currency EUR).
+    amountEur: z.number().min(0.01).max(1_000_000).optional(),
+    paidOn: zDate,
+    method: z.enum(['CASH', 'BANK']).default('CASH'),
+    note: z.string().trim().max(300).optional(),
+  })
+  .refine((b) => (b.currency === 'EUR' ? b.amountEur !== undefined : b.amount !== undefined), { message: 'Amount required', path: ['amount'] });
+
+/** What is stored: always the lek amount; for euros also the cents and the rate. */
+function expenseData(b: z.infer<typeof expenseBody>) {
+  const money =
+    b.currency === 'EUR'
+      ? { currency: 'EUR' as const, amountEurCents: Math.round(b.amountEur! * 100), eurRate: EUR_RATE, amount: Math.round((Math.round(b.amountEur! * 100) * EUR_RATE) / 100) }
+      : { currency: 'ALL' as const, amountEurCents: null, eurRate: null, amount: b.amount! };
+  return { category: b.category, ...money, paidOn: dbDate(b.paidOn), method: b.method, note: b.note || null };
+}
 
 const payoutBody = z.object({
   staffId: z.uuid(),
@@ -172,7 +193,7 @@ export async function adminFinanceRoutes(app: FastifyInstance) {
   route(app, { method: 'GET', url: '/admin/finance/expenses', access: [...ADMIN], summary: "The studio's own costs in a month", tags: ['admin-finance'], query: z.object({ month: zMonth }) }, ({ query }) => expenses(query.month));
 
   route(app, { method: 'POST', url: '/admin/expenses', access: [...ADMIN], summary: 'Record a cost: rent, electricity, water…', tags: ['admin-finance'], body: expenseBody }, async ({ body, user }) => {
-    const x = await prisma.expense.create({ data: { category: body.category, amount: body.amount, paidOn: dbDate(body.paidOn), method: body.method, note: body.note || null, createdById: user.id } });
+    const x = await prisma.expense.create({ data: { ...expenseData(body), createdById: user.id } });
     await audit(prisma, user.id, 'expense.create', 'expense', x.id, body);
     return { id: x.id };
   });
@@ -180,7 +201,7 @@ export async function adminFinanceRoutes(app: FastifyInstance) {
   route(app, { method: 'PUT', url: '/admin/expenses/:id', access: [...ADMIN], summary: 'Correct a recorded cost', tags: ['admin-finance'], params: zIdParams, body: expenseBody }, async ({ params, body, user }) => {
     const before = await prisma.expense.findUnique({ where: { id: params.id } });
     if (!before) throw E.notFound('Expense');
-    await prisma.expense.update({ where: { id: params.id }, data: { category: body.category, amount: body.amount, paidOn: dbDate(body.paidOn), method: body.method, note: body.note || null } });
+    await prisma.expense.update({ where: { id: params.id }, data: expenseData(body) });
     await audit(prisma, user.id, 'expense.update', 'expense', params.id, { before: { ...before, paidOn: fromDbDate(before.paidOn) }, after: body } as never);
     return { id: params.id };
   });
