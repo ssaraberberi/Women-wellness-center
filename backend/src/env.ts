@@ -32,6 +32,8 @@ const schema = z.object({
   APPLE_AUDIENCES: z.string().default('com.duapilatesandspa.app'),
   // Where a guest's private booking link points (the website's booking page).
   PUBLIC_BOOK_URL: z.string().default('https://dua-pilates.com/book/klase'),
+  // The Instagram feed planner opens for these user ids only (comma-separated). Empty: closed to everyone.
+  PLANNER_USER_IDS: z.string().optional().default(''),
 });
 
 const parsed = schema.safeParse(process.env);

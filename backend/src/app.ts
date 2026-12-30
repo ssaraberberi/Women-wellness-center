@@ -18,6 +18,7 @@ import { adminFinanceRoutes } from './routes/admin-finance.js';
 import { adminPeopleRoutes } from './routes/admin-people.js';
 import { adminCommerceRoutes } from './routes/admin-commerce.js';
 import { publicRoutes } from './routes/public.js';
+import { plannerRoutes } from './routes/planner.js';
 
 export async function buildApp(opts: { logger?: boolean } = {}) {
   const app = Fastify({
@@ -82,5 +83,7 @@ export async function buildApp(opts: { logger?: boolean } = {}) {
   await app.register(adminPeopleRoutes);
   await app.register(adminCommerceRoutes);
   await app.register(publicRoutes);
+  // Its own plugin: the large image bodies are accepted on its routes only.
+  await app.register(plannerRoutes);
   return app;
 }

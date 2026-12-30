@@ -1156,3 +1156,98 @@ model Expense {
   @@index([paidOn])
   @@map("expenses")
 }
+
+/// ───────────── Instagram feed planner (one owner account only; see routes/planner.ts) ─────────────
+enum PlannerPostType {
+  PHOTO
+  CAROUSEL
+  REEL
+}
+
+enum PlannerPostStatus {
+  DRAFT
+  READY
+  SCHEDULED
+  PUBLISHED
+}
+
+enum PlannerCategory {
+  PILATES
+  SPA
+  EDUCATIONAL
+  PROMOTIONS
+  LIFESTYLE
+}
+
+enum PlannerMediaSource {
+  UPLOAD
+  INSTAGRAM
+}
+
+/// An image in the planner's library: the original as uploaded (never changed) and a small preview.
+model PlannerMedia {
+  id          String             @id @default(uuid()) @db.Uuid
+  source      PlannerMediaSource @default(UPLOAD)
+  filename    String
+  mime        String
+  width       Int
+  height      Int
+  size        Int
+  original    Bytes
+  preview     Bytes?
+  previewMime String?            @map("preview_mime")
+  createdAt   DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  items       PlannerPostItem[]
+
+  @@map("planner_media")
+}
+
+/// A post in the planned or published feed. Crop is how the cover sits in the 3:4 tile; the image itself is untouched.
+model PlannerPost {
+  id           String             @id @default(uuid()) @db.Uuid
+  type         PlannerPostType    @default(PHOTO)
+  status       PlannerPostStatus  @default(DRAFT)
+  category     PlannerCategory?
+  caption      String             @default("")
+  notes        String             @default("")
+  plannedAt    DateTime?          @map("planned_at") @db.Timestamptz(3)
+  publishedAt  DateTime?          @map("published_at") @db.Timestamptz(3)
+  /// Order of the planned posts in the grid, top-left first.
+  position     Float              @default(0)
+  coverMediaId String?            @map("cover_media_id") @db.Uuid
+  cropX        Float              @default(50) @map("crop_x")
+  cropY        Float              @default(50) @map("crop_y")
+  cropZoom     Float              @default(1) @map("crop_zoom")
+  igMediaId    String?            @unique @map("ig_media_id")
+  igPermalink  String?            @map("ig_permalink")
+  createdAt    DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  items        PlannerPostItem[]
+
+  @@index([status, position])
+  @@map("planner_posts")
+}
+
+/// The images of a post, in order (one for a photo or a reel cover, several for a carousel).
+model PlannerPostItem {
+  id       String       @id @default(uuid()) @db.Uuid
+  postId   String       @map("post_id") @db.Uuid
+  mediaId  String       @map("media_id") @db.Uuid
+  position Int
+  post     PlannerPost  @relation(fields: [postId], references: [id], onDelete: Cascade)
+  media    PlannerMedia @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+
+  @@index([postId, position])
+  @@index([mediaId])
+  @@map("planner_post_items")
+}
+
+/// Secrets the planner keeps server-side (the Instagram token), encrypted with a key derived from JWT_SECRET.
+model PlannerSecret {
+  key       String   @id
+  value     String
+  meta      Json?
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("planner_secrets")
+}
