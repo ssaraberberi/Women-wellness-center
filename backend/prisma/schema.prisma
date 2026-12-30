@@ -1119,3 +1119,30 @@ model StudioSettings {
 
   @@map("studio_settings")
 }
+
+/// The studio's own costs, entered by hand: rent, electricity, water…
+enum ExpenseCategory {
+  RENT
+  ELECTRICITY
+  WATER
+  INTERNET
+  SUPPLIES
+  MAINTENANCE
+  TAXES
+  OTHER
+}
+
+model Expense {
+  id          String          @id @default(uuid()) @db.Uuid
+  category    ExpenseCategory
+  amount      Int
+  paidOn      DateTime        @map("paid_on") @db.Date
+  method      PayoutMethod    @default(CASH)
+  note        String?
+  createdById String?         @map("created_by_id") @db.Uuid
+  createdAt   DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([paidOn])
+  @@map("expenses")
+}

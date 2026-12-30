@@ -9,7 +9,7 @@ import { lek } from '@/lib/format';
 import { useT, type TKey } from '@/lib/i18n';
 import { colors, space } from '@/theme';
 
-/** Takings, staff payments and profit for one month; each opens its own list. */
+/** Takings, staff payments, costs and profit for one month; each opens its own list. */
 export function FinanceCards({ month }: { month: string }) {
   const router = useRouter();
   const { t } = useT();
@@ -17,9 +17,10 @@ export function FinanceCards({ month }: { month: string }) {
   if (q.isPending) return <Skeleton height={96} />;
   if (!q.data) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
   const d = q.data;
-  const cards: { kind: 'revenue' | 'payouts' | 'profit'; label: TKey; value: number; sub: string; tone?: string }[] = [
+  const cards: { kind: 'revenue' | 'payouts' | 'expenses' | 'profit'; label: TKey; value: number; sub: string; tone?: string }[] = [
     { kind: 'revenue', label: 'takings', value: d.revenue.net, sub: t('nPayments', { n: d.revenue.count }) },
     { kind: 'payouts', label: 'staffPayouts', value: d.payouts.total, sub: t('nPayments', { n: d.payouts.count }) },
+    { kind: 'expenses', label: 'expenses', value: d.expenses?.total ?? 0, sub: t('nCosts', { n: d.expenses?.count ?? 0 }) },
     { kind: 'profit', label: 'profit', value: d.profit, sub: t('profitHint'), tone: d.profit < 0 ? colors.danger : colors.success },
   ];
   return (

@@ -5,12 +5,12 @@ import { View } from 'react-native';
 import { MonthPicker } from '@/components/MonthPicker';
 import { Button, Card, EmptyState, ErrorState, Gap, Header, Row, Screen, Section, Segmented, SkeletonList, Text } from '@/components/ui';
 import { api } from '@/lib/api';
-import { currentMonth, type FinanceSummary, type PayoutLine, type RevenueLine } from '@/lib/finance';
+import { currentMonth, type ExpenseLine, type FinanceSummary, type PayoutLine, type RevenueLine } from '@/lib/finance';
 import { dateShort, lek, whenShort } from '@/lib/format';
-import { useT } from '@/lib/i18n';
+import { useT, type TKey } from '@/lib/i18n';
 import { colors, space } from '@/theme';
 
-type Kind = 'revenue' | 'payouts' | 'profit';
+type Kind = 'revenue' | 'payouts' | 'expenses' | 'profit';
 
 export default function AdminFinance() {
   const params = useLocalSearchParams<{ kind?: Kind; month?: string }>();
@@ -22,9 +22,9 @@ export default function AdminFinance() {
       <Header title={t('finance')} back />
       <MonthPicker value={month} onChange={setMonth} />
       <Gap h={space.md} />
-      <Segmented options={[{ value: 'revenue', label: t('takings') }, { value: 'payouts', label: t('staffPayouts') }, { value: 'profit', label: t('profit') }]} value={kind} onChange={setKind} />
+      <Segmented options={[{ value: 'revenue', label: t('takings') }, { value: 'payouts', label: t('staffPayouts') }, { value: 'expenses', label: t('expenses') }, { value: 'profit', label: t('profit') }]} value={kind} onChange={setKind} />
       <Gap h={space.md} />
-      {kind === 'revenue' ? <Revenue month={month} /> : kind === 'payouts' ? <Payouts month={month} /> : <Profit month={month} />}
+      {kind === 'revenue' ? <Revenue month={month} /> : kind === 'payouts' ? <Payouts month={month} /> : kind === 'expenses' ? <Expenses month={month} /> : <Profit month={month} />}
     </Screen>
   );
 }
@@ -132,6 +132,53 @@ function Payouts({ month }: { month: string }) {
   );
 }
 
+function Expenses({ month }: { month: string }) {
+  const router = useRouter();
+  const { t, lang, tEnum } = useT();
+  const q = useQuery({ queryKey: ['finance', 'expenses', month], queryFn: () => api<{ total: number; byCategory: FinanceSummary['expenses']['byCategory']; lines: ExpenseLine[] }>('GET', `/admin/finance/expenses?month=${month}`) });
+  return (
+    <>
+      <Button icon="plus" title={t('addExpense')} onPress={() => router.push('/admin/expense')} />
+      <Gap h={space.md} />
+      {q.isPending ? (
+        <SkeletonList count={4} />
+      ) : !q.data ? (
+        <ErrorState error={q.error} onRetry={() => void q.refetch()} />
+      ) : (
+        <>
+          <Card>
+            {q.data.byCategory.map((c) => (
+              <Line key={c.category} label={`${t(`EXP_${c.category}` as TKey)} (${c.count})`} value={c.total} />
+            ))}
+            <Line label={t('expenses')} value={q.data.total} strong />
+          </Card>
+          <Text variant="caption" style={{ color: colors.muted, marginTop: space.sm }}>{t('expensesHint')}</Text>
+          <Gap h={space.md} />
+          {!q.data.lines.length ? (
+            <EmptyState icon="file-text" title={t('nothingThisMonth')} />
+          ) : (
+            q.data.lines.map((l) => (
+              <Card key={l.id} style={{ marginBottom: space.sm }} onPress={() => router.push({ pathname: '/admin/expense', params: { id: l.id, month } })}>
+                <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                  <View style={{ flex: 1 }}>
+                    <Text variant="heading">{t(`EXP_${l.category}` as TKey)}</Text>
+                    <Text variant="small">
+                      {dateShort(l.paidOn, lang)} · {tEnum(l.method)}
+                      {l.note ? ` · ${l.note}` : ''}
+                    </Text>
+                    {l.recordedBy ? <Text variant="caption">{t('recordedBy', { name: l.recordedBy })}</Text> : null}
+                  </View>
+                  <Text variant="heading">{lek(l.amount)}</Text>
+                </Row>
+              </Card>
+            ))
+          )}
+        </>
+      )}
+    </>
+  );
+}
+
 function Profit({ month }: { month: string }) {
   const { t, tEnum } = useT();
   const q = useQuery({ queryKey: ['finance', 'summary', month], queryFn: () => api<FinanceSummary>('GET', `/admin/finance/summary?month=${month}`) });
@@ -142,7 +189,8 @@ function Profit({ month }: { month: string }) {
     <>
       <Card>
         <Line label={t('netTakings')} value={d.revenue.net} />
-        <Line label={`− ${t('staffPayouts')}`} value={-d.payouts.total} tone={colors.danger} />
+        <Line label={`− ${t('staffPayouts')}`} value={-d.payouts.total || 0} tone={colors.danger} />
+        <Line label={`− ${t('expenses')}`} value={-(d.expenses?.total ?? 0) || 0} tone={colors.danger} />
         <View style={{ height: 1, backgroundColor: colors.line, marginVertical: space.xs }} />
         <Line label={t('profit')} value={d.profit} strong tone={d.profit < 0 ? colors.danger : colors.success} />
       </Card>
@@ -154,6 +202,9 @@ function Profit({ month }: { month: string }) {
       </Section>
       <Section title={`${t('staffPayouts')} · ${t('byPerson')}`}>
         <Card>{d.payouts.byStaff.length ? d.payouts.byStaff.map((s) => <Line key={s.staffId} label={`${s.staff} (${s.count})`} value={s.total} />) : <Text variant="small">—</Text>}</Card>
+      </Section>
+      <Section title={`${t('expenses')} · ${t('byType')}`}>
+        <Card>{d.expenses?.byCategory.length ? d.expenses.byCategory.map((c) => <Line key={c.category} label={`${t(`EXP_${c.category}` as TKey)} (${c.count})`} value={c.total} />) : <Text variant="small">—</Text>}</Card>
       </Section>
     </>
   );

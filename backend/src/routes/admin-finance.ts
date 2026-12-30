@@ -11,7 +11,8 @@ import { personName } from '../lib/dto.js';
 /* The month's money, as the admin reads it on the home screen:
      takings  — payments completed that month, less refunds given that month
      payouts  — what the studio paid its instructors and therapists that month
-     profit   — takings less payouts
+     expenses — the studio's own costs entered by hand (rent, electricity, water…)
+     profit   — takings less payouts less expenses
    Every figure has its list behind it, one line per payment or payout. */
 
 const ADMIN = ['ADMIN'] as const;
@@ -113,6 +114,37 @@ async function payouts(month: string) {
   return { total: lines.reduce((s, l) => s + l.amount, 0), count: lines.length, byStaff: [...byStaff.values()].sort((a, b) => b.total - a.total), lines };
 }
 
+async function expenses(month: string) {
+  const r = monthRange(month);
+  const rows = await prisma.expense.findMany({ where: { paidOn: { gte: r.dayFrom, lt: r.dayTo } }, orderBy: [{ paidOn: 'desc' }, { createdAt: 'desc' }] });
+  const names = await nameOf(rows.map((x) => x.createdById));
+  const lines = rows.map((x) => ({
+    id: x.id,
+    category: x.category,
+    amount: x.amount,
+    paidOn: fromDbDate(x.paidOn),
+    method: x.method,
+    note: x.note,
+    recordedBy: x.createdById ? (names.get(x.createdById) ?? null) : null,
+  }));
+  const byCat = new Map<string, { category: string; total: number; count: number }>();
+  for (const l of lines) {
+    const c = byCat.get(l.category) ?? { category: l.category, total: 0, count: 0 };
+    c.total += l.amount;
+    c.count += 1;
+    byCat.set(l.category, c);
+  }
+  return { total: lines.reduce((s, l) => s + l.amount, 0), count: lines.length, byCategory: [...byCat.values()].sort((a, b) => b.total - a.total), lines };
+}
+
+const expenseBody = z.object({
+  category: z.enum(['RENT', 'ELECTRICITY', 'WATER', 'INTERNET', 'SUPPLIES', 'MAINTENANCE', 'TAXES', 'OTHER']),
+  amount: z.number().int().min(1).max(100_000_000),
+  paidOn: zDate,
+  method: z.enum(['CASH', 'BANK']).default('CASH'),
+  note: z.string().trim().max(300).optional(),
+});
+
 const payoutBody = z.object({
   staffId: z.uuid(),
   amount: z.number().int().min(0).max(10_000_000),
@@ -123,18 +155,43 @@ const payoutBody = z.object({
 
 export async function adminFinanceRoutes(app: FastifyInstance) {
   route(app, { method: 'GET', url: '/admin/finance/summary', access: [...ADMIN], summary: "A month's takings, staff payouts and profit", tags: ['admin-finance'], query: z.object({ month: zMonth }) }, async ({ query }) => {
-    const [rev, pay] = await Promise.all([revenue(query.month), payouts(query.month)]);
+    const [rev, pay, exp] = await Promise.all([revenue(query.month), payouts(query.month), expenses(query.month)]);
     return {
       month: query.month,
       revenue: { gross: rev.gross, refunded: rev.refunded, net: rev.net, count: rev.count, byMethod: rev.byMethod },
       payouts: { total: pay.total, count: pay.count, byStaff: pay.byStaff },
-      profit: rev.net - pay.total,
+      expenses: { total: exp.total, count: exp.count, byCategory: exp.byCategory },
+      profit: rev.net - pay.total - exp.total,
     };
   });
 
   route(app, { method: 'GET', url: '/admin/finance/revenue', access: [...ADMIN], summary: "Every payment and refund in a month", tags: ['admin-finance'], query: z.object({ month: zMonth }) }, ({ query }) => revenue(query.month));
 
   route(app, { method: 'GET', url: '/admin/finance/payouts', access: [...ADMIN], summary: 'Every staff payout in a month', tags: ['admin-finance'], query: z.object({ month: zMonth }) }, ({ query }) => payouts(query.month));
+
+  route(app, { method: 'GET', url: '/admin/finance/expenses', access: [...ADMIN], summary: "The studio's own costs in a month", tags: ['admin-finance'], query: z.object({ month: zMonth }) }, ({ query }) => expenses(query.month));
+
+  route(app, { method: 'POST', url: '/admin/expenses', access: [...ADMIN], summary: 'Record a cost: rent, electricity, water…', tags: ['admin-finance'], body: expenseBody }, async ({ body, user }) => {
+    const x = await prisma.expense.create({ data: { category: body.category, amount: body.amount, paidOn: dbDate(body.paidOn), method: body.method, note: body.note || null, createdById: user.id } });
+    await audit(prisma, user.id, 'expense.create', 'expense', x.id, body);
+    return { id: x.id };
+  });
+
+  route(app, { method: 'PUT', url: '/admin/expenses/:id', access: [...ADMIN], summary: 'Correct a recorded cost', tags: ['admin-finance'], params: zIdParams, body: expenseBody }, async ({ params, body, user }) => {
+    const before = await prisma.expense.findUnique({ where: { id: params.id } });
+    if (!before) throw E.notFound('Expense');
+    await prisma.expense.update({ where: { id: params.id }, data: { category: body.category, amount: body.amount, paidOn: dbDate(body.paidOn), method: body.method, note: body.note || null } });
+    await audit(prisma, user.id, 'expense.update', 'expense', params.id, { before: { ...before, paidOn: fromDbDate(before.paidOn) }, after: body } as never);
+    return { id: params.id };
+  });
+
+  route(app, { method: 'DELETE', url: '/admin/expenses/:id', access: [...ADMIN], summary: 'Delete a recorded cost', tags: ['admin-finance'], params: zIdParams }, async ({ params, user }) => {
+    const before = await prisma.expense.findUnique({ where: { id: params.id } });
+    if (!before) throw E.notFound('Expense');
+    await prisma.expense.delete({ where: { id: params.id } });
+    await audit(prisma, user.id, 'expense.delete', 'expense', params.id, { ...before, paidOn: fromDbDate(before.paidOn) } as never);
+    return { ok: true };
+  });
 
   const assertStaff = async (staffId: string) => {
     if (!(await prisma.staffProfile.findUnique({ where: { userId: staffId } }))) throw E.notFound('Staff member');

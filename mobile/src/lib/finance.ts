@@ -4,7 +4,21 @@ export interface FinanceSummary {
   month: string;
   revenue: { gross: number; refunded: number; net: number; count: number; byMethod: Record<string, number> };
   payouts: { total: number; count: number; byStaff: { staffId: string; staff: string; total: number; count: number }[] };
+  expenses: { total: number; count: number; byCategory: { category: ExpenseCategory; total: number; count: number }[] };
   profit: number;
+}
+
+export const EXPENSE_CATEGORIES = ['RENT', 'ELECTRICITY', 'WATER', 'INTERNET', 'SUPPLIES', 'MAINTENANCE', 'TAXES', 'OTHER'] as const;
+export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number];
+
+export interface ExpenseLine {
+  id: string;
+  category: ExpenseCategory;
+  amount: number;
+  paidOn: string;
+  method: 'CASH' | 'BANK';
+  note: string | null;
+  recordedBy: string | null;
 }
 
 export interface RevenueLine {

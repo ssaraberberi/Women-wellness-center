@@ -58,10 +58,43 @@ describe('admin finance: takings, staff payouts, profit', () => {
     expect((await app.inject({ method: 'GET', url: `/admin/finance/summary?month=${last.toFormat('yyyy-MM')}`, headers: admin.auth })).json().payouts.total).toBe(700);
   });
 
+  it('subtracts the studio costs (rent, electricity…) from the profit', async () => {
+    const app = await getApp();
+    const admin = await makeUser('ADMIN');
+    const client = await makeUser('CLIENT');
+    await paidOrder(client.id, 50_000, 'CASH', admin.id);
+
+    const rent = await app.inject({ method: 'POST', url: '/admin/expenses', headers: admin.auth, payload: { category: 'RENT', amount: 30_000, paidOn: today, method: 'BANK', note: 'Janar' } });
+    expect(rent.statusCode).toBe(200);
+    await app.inject({ method: 'POST', url: '/admin/expenses', headers: admin.auth, payload: { category: 'ELECTRICITY', amount: 4_000, paidOn: today } });
+    // A zero or unknown cost is refused.
+    expect((await app.inject({ method: 'POST', url: '/admin/expenses', headers: admin.auth, payload: { category: 'RENT', amount: 0, paidOn: today } })).statusCode).toBe(400);
+    expect((await app.inject({ method: 'POST', url: '/admin/expenses', headers: admin.auth, payload: { category: 'CAR', amount: 10, paidOn: today } })).statusCode).toBe(400);
+
+    let sum = (await app.inject({ method: 'GET', url: `/admin/finance/summary?month=${month}`, headers: admin.auth })).json();
+    expect(sum.expenses).toMatchObject({ total: 34_000, count: 2 });
+    expect(sum.expenses.byCategory[0]).toMatchObject({ category: 'RENT', total: 30_000 });
+    expect(sum.profit).toBe(16_000);
+
+    const list = (await app.inject({ method: 'GET', url: `/admin/finance/expenses?month=${month}`, headers: admin.auth })).json();
+    expect(list.lines.find((l: { category: string }) => l.category === 'RENT')).toMatchObject({ amount: 30_000, paidOn: today, method: 'BANK', note: 'Janar' });
+
+    const id = rent.json().id;
+    expect((await app.inject({ method: 'PUT', url: `/admin/expenses/${id}`, headers: admin.auth, payload: { category: 'RENT', amount: 32_000, paidOn: today, method: 'BANK' } })).statusCode).toBe(200);
+    sum = (await app.inject({ method: 'GET', url: `/admin/finance/summary?month=${month}`, headers: admin.auth })).json();
+    expect(sum.profit).toBe(14_000);
+    expect((await app.inject({ method: 'DELETE', url: `/admin/expenses/${id}`, headers: admin.auth })).statusCode).toBe(200);
+    sum = (await app.inject({ method: 'GET', url: `/admin/finance/summary?month=${month}`, headers: admin.auth })).json();
+    expect(sum.profit).toBe(46_000);
+    expect(await prisma.auditLog.count({ where: { entityType: 'expense' } })).toBe(4);
+  });
+
   it('is for admins only', async () => {
     const app = await getApp();
     const coach = await makeUser('STAFF', { instructor: true });
     expect((await app.inject({ method: 'GET', url: `/admin/finance/summary?month=${month}`, headers: coach.auth })).statusCode).toBe(403);
     expect((await app.inject({ method: 'POST', url: '/admin/payouts', headers: coach.auth, payload: { staffId: coach.id, amount: 1, paidOn: today } })).statusCode).toBe(403);
+    expect((await app.inject({ method: 'POST', url: '/admin/expenses', headers: coach.auth, payload: { category: 'RENT', amount: 1, paidOn: today } })).statusCode).toBe(403);
+    expect((await app.inject({ method: 'GET', url: `/admin/finance/expenses?month=${month}`, headers: coach.auth })).statusCode).toBe(403);
   });
 });
