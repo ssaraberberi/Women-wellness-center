@@ -422,7 +422,7 @@
       ? '<div class="meta"><span class="dot ' + p.status + '"></span><span class="mtx">' + (p.plannedAt ? esc(fmtDate(p.plannedAt, true)) : esc(label(STATUSES, p.status))) + '</span></div>'
       : '<div class="meta"><span class="dot PUBLISHED"></span><span class="mtx">' + esc(fmtDate(p.publishedAt)) + '</span></div>';
     return '<div class="tile ' + kind + '" tabindex="0" role="button" aria-label="Open post" data-id="' + p.id + '"' +
-      (kind === 'planned' ? ' data-drag="post" data-drop="tile" data-index="' + i + '"' : '') + '>' +
+      ' data-drag="post" data-list="' + kind + '" data-drop="tile" data-index="' + i + '">' +
       '<div class="frame">' + (c ? imgTag(c.mediaId, imgStyle(p.crop)) : '<div class="empty-img">No image</div>') + '</div>' +
       (kindIcon ? '<span class="kind">' + kindIcon + '</span>' : '') + meta + '</div>';
   }
@@ -811,7 +811,7 @@
       '<li>Click <b>Generate token</b> next to the account and copy it. It needs only the <code>instagram_business_basic</code> permission. The app can stay in development mode.</li>' +
       '<li>Paste the token below. It is checked with Instagram, stored encrypted on the studio server, renewed automatically when you import, and never shown again.</li></ol></details>' +
       '<div style="display:flex;gap:8px;margin-top:14px"><input class="input" id="igTok" type="password" autocomplete="off" placeholder="Paste the access token"><button class="btn" id="igSave">Save</button></div>' +
-      '<h3>Add published posts by hand</h3><p class="small muted">If the API is not set up: save the images of the posts already on Instagram and add them here, oldest first or with their date.</p>' +
+      '<h3>Add published posts by hand</h3><p class="small muted">If the API is not set up: save the images of the posts already on Instagram and add them here with their date. Afterwards drag them into the same order as on Instagram.</p>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><label class="field" style="margin:0"><span>Published on</span><input class="input" type="date" id="manDate" value="' + dayKey(new Date()) + '"></label>' +
       '<button class="btn" id="manUp">' + ICON.up + 'Choose images</button><button class="btn quiet" id="manCar">As one carousel</button></div>');
     var setState = function (html, ok) { var s = $('#igState', box); s.innerHTML = html; s.className = 'status-line' + (ok ? ' ok' : ''); };
@@ -842,7 +842,7 @@
     var manual = function (carousel) {
       var v = $('#manDate', box).value;
       pickFiles(true).then(uploadFiles).then(function (ids) {
-        return createPosts(carousel ? ids : ids.slice().reverse(), { carousel: carousel, published: true, publishedAt: v ? new Date(v + 'T12:00:00').toISOString() : undefined });
+        return createPosts(ids, { carousel: carousel, published: true, publishedAt: v ? new Date(v + 'T12:00:00').toISOString() : undefined });
       }).then(function (p) { if (p.length) { toast(p.length + ' published post(s) added'); reload(); } });
     };
     $('#manUp', box).onclick = function () { manual(false); };
@@ -888,7 +888,7 @@
     document.body.appendChild(g);
     src.classList.add('dragging-src');
     document.body.classList.add('is-dragging');
-    drag = { kind: src.dataset.drag, id: src.dataset.id, src: src, ghost: g, target: null };
+    drag = { kind: src.dataset.drag, list: src.dataset.list || 'planned', id: src.dataset.id, src: src, ghost: g, target: null };
     moveDrag(x, y);
   }
   function clearMarks() { $all('.ins-before,.ins-after,.over').forEach(function (n) { n.classList.remove('ins-before', 'ins-after', 'over'); }); }
@@ -902,17 +902,21 @@
     if (!t) return;
     var kind = t.dataset.drop;
     if (kind === 'tile') {
+      var tList = t.dataset.list;
+      // Published posts move among published ones; planned and library images among the plan.
+      if (drag.list === 'published' ? tList !== 'published' : tList !== 'planned') return;
       var r = t.getBoundingClientRect();
       var after = x > r.left + r.width / 2;
       t.classList.add(after ? 'ins-after' : 'ins-before');
-      drag.target = { kind: 'grid', index: +t.dataset.index + (after ? 1 : 0) };
+      drag.target = { kind: tList === 'published' ? 'feed' : 'grid', index: +t.dataset.index + (after ? 1 : 0) };
     } else if (kind === 'grid') {
+      if (drag.list === 'published') return;
       // Over the published part or empty space: the end of the plan.
       var onPub = el.closest('.tile.published, .divider');
       drag.target = { kind: 'grid', index: onPub ? S.planned.length : (S.planned.length ? S.planned.length : 0) };
       if (S.planned.length) { var last = $('.tile.planned[data-index="' + (S.planned.length - 1) + '"]'); if (last) last.classList.add('ins-after'); }
     } else if (kind === 'day' || kind === 'tray') {
-      if (drag.kind !== 'post') return;
+      if (drag.kind !== 'post' || drag.list === 'published') return;
       t.classList.add('over');
       drag.target = { kind: kind, date: t.dataset.date };
     }
@@ -942,6 +946,19 @@
       ids.splice(from, 1);
       ids.splice(to, 0, d.id);
       saveOrder(ids).catch(function () { reload(); });
+      render();
+    } else if (t.kind === 'feed') {
+      var pids = S.published.map(function (p) { return p.id; });
+      var pf = pids.indexOf(d.id);
+      if (pf < 0) return;
+      var pt = t.index > pf ? t.index - 1 : t.index;
+      if (pt === pf) return;
+      pids.splice(pf, 1);
+      pids.splice(pt, 0, d.id);
+      var byId = {};
+      S.published.forEach(function (p) { byId[p.id] = p; });
+      S.published = pids.map(function (id) { return byId[id]; });
+      track(api('POST', '/planner/posts/reorder', { list: 'published', ids: pids })).catch(function () { reload(); });
       render();
     } else if (t.kind === 'grid' && d.kind === 'media') {
       createPosts([d.id]).then(function (posts) { return placeNew(posts, t.index); });

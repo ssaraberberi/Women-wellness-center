@@ -92,7 +92,7 @@ img { display: block; }
 .tile { position: relative; aspect-ratio: 3 / 4; background: var(--ivory-2); overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; outline: none; }
 .tile .frame, .crop .frame { position: absolute; inset: 0; overflow: hidden; }
 .tile img, .crop img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
-.tile.published { cursor: pointer; }
+.tile.published { cursor: grab; }
 .feed.plan .tile.published img { filter: saturate(.92); }
 .tile:focus-visible { box-shadow: inset 0 0 0 2px var(--olive); }
 .tile.sel::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 2px var(--char); pointer-events: none; }
