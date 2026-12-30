@@ -112,6 +112,9 @@ async function instagramToken() {
   return { token, meta: (row.meta ?? {}) as { username?: string; userId?: string } };
 }
 
+/** Where a published post sits by default: newer first (its order can be changed by hand). */
+const feedSlot = (d: Date) => -d.getTime() / 1000;
+
 /* ---------- shapes sent to the page ---------- */
 const postInclude = { items: { orderBy: { position: 'asc' }, include: { media: { select: { id: true, width: true, height: true, source: true } } } } } as const;
 type PostRow = Awaited<ReturnType<typeof loadPost>>;
@@ -164,7 +167,7 @@ export async function plannerRoutes(app: FastifyInstance) {
     guard(user);
     const rows = await prisma.plannerPost.findMany({ include: postInclude });
     const planned = rows.filter((p) => p.status !== 'PUBLISHED').sort((a, b) => a.position - b.position || +b.createdAt - +a.createdAt);
-    const published = rows.filter((p) => p.status === 'PUBLISHED').sort((a, b) => +(b.publishedAt ?? b.createdAt) - +(a.publishedAt ?? a.createdAt));
+    const published = rows.filter((p) => p.status === 'PUBLISHED').sort((a, b) => a.position - b.position || +(b.publishedAt ?? b.createdAt) - +(a.publishedAt ?? a.createdAt));
     return { planned: planned.map(postDto), published: published.map(postDto) };
   });
 
@@ -187,13 +190,16 @@ export async function plannerRoutes(app: FastifyInstance) {
       let pos = (top._min.position ?? 0) - body.mediaIds.length;
       const groups = body.carousel ? [body.mediaIds] : body.mediaIds.map((m) => [m]);
       const ids: string[] = [];
+      const pubAt = body.publishedAt ? new Date(body.publishedAt) : new Date();
+      // Published by hand: in the order chosen, first on top, all at that date.
+      let feedPos = feedSlot(pubAt) - groups.length * 0.001;
       for (const g of groups) {
         const p = await prisma.plannerPost.create({
           data: {
             type: g.length > 1 ? 'CAROUSEL' : 'PHOTO',
             status: body.status,
-            publishedAt: body.status === 'PUBLISHED' ? (body.publishedAt ? new Date(body.publishedAt) : new Date()) : null,
-            position: pos++,
+            publishedAt: body.status === 'PUBLISHED' ? pubAt : null,
+            position: body.status === 'PUBLISHED' ? (feedPos += 0.001) : pos++,
             items: { create: g.map((mediaId, i) => ({ mediaId, position: i })) },
           },
         });
@@ -214,6 +220,8 @@ export async function plannerRoutes(app: FastifyInstance) {
     if (body.crop) Object.assign(data, { cropX: body.crop.x, cropY: body.crop.y, cropZoom: body.crop.zoom });
     // Published: it leaves the plan and joins the feed, dated when it went out.
     if (body.status === 'PUBLISHED' && before.status !== 'PUBLISHED' && body.publishedAt === undefined) data.publishedAt = before.plannedAt && before.plannedAt < new Date() ? before.plannedAt : new Date();
+    // A new or changed publish date puts it back in date order in the feed.
+    if (data.publishedAt instanceof Date && (before.status === 'PUBLISHED' || body.status === 'PUBLISHED')) data.position = feedSlot(data.publishedAt);
     // Back into the plan: on top of the grid.
     if (body.status && body.status !== 'PUBLISHED' && before.status === 'PUBLISHED') {
       const top = await prisma.plannerPost.aggregate({ _min: { position: true }, where: { status: { not: 'PUBLISHED' } } });
@@ -239,11 +247,32 @@ export async function plannerRoutes(app: FastifyInstance) {
     },
   );
 
-  route(app, { method: 'POST', url: '/planner/posts/reorder', access: [...ADMIN], summary: 'The planned posts in their new order, top-left first', tags: ['planner'], body: z.object({ ids: z.array(z.uuid()).max(500) }) }, async ({ user, body }) => {
-    guard(user);
-    await prisma.$transaction(body.ids.map((id, i) => prisma.plannerPost.updateMany({ where: { id, status: { not: 'PUBLISHED' } }, data: { position: i } })));
-    return { ok: true };
-  });
+  route(
+    app,
+    {
+      method: 'POST',
+      url: '/planner/posts/reorder',
+      access: [...ADMIN],
+      summary: 'Planned (or published) posts in their new order, top-left first',
+      tags: ['planner'],
+      body: z.object({ ids: z.array(z.uuid()).max(1000), list: z.enum(['planned', 'published']).default('planned') }),
+    },
+    async ({ user, body }) => {
+      guard(user);
+      if (body.list === 'planned') {
+        await prisma.$transaction(body.ids.map((id, i) => prisma.plannerPost.updateMany({ where: { id, status: { not: 'PUBLISHED' } }, data: { position: i } })));
+        return { ok: true };
+      }
+      // Published: the same places, in the new order, so posts added later still land by date.
+      const rows = await prisma.plannerPost.findMany({ where: { id: { in: body.ids }, status: 'PUBLISHED' }, select: { id: true, position: true } });
+      const known = new Set(rows.map((r) => r.id));
+      const ids = body.ids.filter((id) => known.has(id));
+      const slots = rows.map((r) => r.position).sort((a, b) => a - b);
+      for (let i = 1; i < slots.length; i++) if (slots[i] <= slots[i - 1]) slots[i] = slots[i - 1] + 0.0001;
+      await prisma.$transaction(ids.map((id, i) => prisma.plannerPost.update({ where: { id }, data: { position: slots[i] } })));
+      return { ok: true };
+    },
+  );
 
   route(app, { method: 'POST', url: '/planner/posts/:id/duplicate', access: [...ADMIN], summary: 'A copy of a post, as a draft, next to it', tags: ['planner'], params: zIdParams }, async ({ user, params }) => {
     guard(user);
@@ -421,6 +450,7 @@ export async function plannerRoutes(app: FastifyInstance) {
             status: 'PUBLISHED',
             caption: (it.caption ?? '').slice(0, 2200),
             publishedAt: new Date(it.timestamp),
+            position: feedSlot(new Date(it.timestamp)),
             igMediaId: it.id,
             igPermalink: it.permalink ?? null,
             items: { create: mediaIds.map((mediaId, i) => ({ mediaId, position: i })) },

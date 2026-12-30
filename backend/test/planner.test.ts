@@ -97,6 +97,22 @@ describe('instagram planner', () => {
     expect(lib.map((m: { id: string }) => m.id).sort()).toEqual([b, c].sort());
     expect(lib.find((m: { id: string }) => m.id === c).usedIn).toBe(1);
 
+    // Published posts: newest first, and their order can be changed by hand without touching dates.
+    const pub = (await app.inject({ method: 'POST', url: '/planner/posts', headers: me.auth, payload: { mediaIds: [b, c], status: 'PUBLISHED', publishedAt: '2026-11-01T12:00:00Z' } })).json().posts;
+    const older = (await app.inject({ method: 'POST', url: '/planner/posts', headers: me.auth, payload: { mediaIds: [c], status: 'PUBLISHED', publishedAt: '2026-06-01T12:00:00Z' } })).json().posts[0];
+    const order = async () => (await app.inject({ method: 'GET', url: '/planner/posts', headers: me.auth })).json().published.map((p: { id: string }) => p.id);
+    expect(await order()).toEqual([pub[0].id, pub[1].id, older.id]);
+    await app.inject({ method: 'POST', url: '/planner/posts/reorder', headers: me.auth, payload: { list: 'published', ids: [older.id, pub[1].id, pub[0].id] } });
+    expect(await order()).toEqual([older.id, pub[1].id, pub[0].id]);
+    const after = (await app.inject({ method: 'GET', url: '/planner/posts', headers: me.auth })).json().published.find((p: { id: string }) => p.id === older.id);
+    expect(after.publishedAt).toBe('2026-06-01T12:00:00.000Z');
+    // Planned reorders never move published posts.
+    await app.inject({ method: 'POST', url: '/planner/posts/reorder', headers: me.auth, payload: { ids: [pub[0].id] } });
+    expect(await order()).toEqual([older.id, pub[1].id, pub[0].id]);
+    // A newly published post still lands on top by its date.
+    const fresh = (await app.inject({ method: 'POST', url: '/planner/posts', headers: me.auth, payload: { mediaIds: [b], status: 'PUBLISHED' } })).json().posts[0];
+    expect((await order())[0]).toBe(fresh.id);
+
     // Instagram is not connected: the import says so, and nothing is pretended.
     const imp = await app.inject({ method: 'POST', url: '/planner/instagram/import', headers: me.auth, payload: {} });
     expect(imp.statusCode).toBe(409);
