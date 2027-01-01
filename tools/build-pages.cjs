@@ -32,9 +32,11 @@ const LIVE_API = process.env.CATALOGUE_FROM || SITE;
 const PAGES = [
   { src: 'src/index.html', sq: { file: 'index.html', url: '/' }, en: { file: 'en/index.html', url: '/en' } },
   { src: 'src/spa/index.html', sq: { file: 'spa/index.html', url: '/spa' }, en: { file: 'en/spa/index.html', url: '/en/spa' } },
+  { src: 'src/blog/index.html', sq: { file: 'blog/index.html', url: '/blog' }, en: { file: 'en/blog/index.html', url: '/en/blog' } },
+  { src: 'src/blog/reformer/index.html', sq: { file: 'blog/reformer/index.html', url: '/blog/reformer' }, en: { file: 'en/blog/reformer/index.html', url: '/en/blog/reformer' } },
 ];
 /* Internal links that have an English twin. */
-const TWINS = { '/': '/en', '/spa': '/en/spa' };
+const TWINS = { '/': '/en', '/spa': '/en/spa', '/blog': '/en/blog', '/blog/reformer': '/en/blog/reformer' };
 /* Scripts that draw content Google should see; everything else waits for the visitor. */
 const RUN = ['i18n.js', 'catalog.js', 'spa.js'];
 
@@ -96,6 +98,8 @@ async function render(browser, port, page, lang) {
       const h = el.getAttribute('href');
       if (h.startsWith('assets/')) el.setAttribute('href', '/' + h);
       if (lang === 'en' && el.tagName === 'A' && TWINS[h]) el.setAttribute('href', TWINS[h]);
+      // A section of the home page from another page: the English home page's section.
+      if (lang === 'en' && el.tagName === 'A' && /^\/#/.test(h)) el.setAttribute('href', '/en' + h.slice(1));
       if (lang === 'en' && el.tagName === 'A' && h === '#top') el.setAttribute('href', '#top');
     });
     // Lighter photos: a WebP source ahead of each JPEG, for browsers that take it.

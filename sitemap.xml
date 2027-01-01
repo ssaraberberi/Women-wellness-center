@@ -47,4 +47,36 @@
     <lastmod>2026-10-25</lastmod>
     <priority>0.3</priority>
   </url>
+  <url>
+    <loc>https://dua-pilates.com/blog</loc>
+    <xhtml:link rel="alternate" hreflang="sq" href="https://dua-pilates.com/blog"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dua-pilates.com/en/blog"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dua-pilates.com/blog"/>
+    <lastmod>2027-01-01</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://dua-pilates.com/en/blog</loc>
+    <xhtml:link rel="alternate" hreflang="sq" href="https://dua-pilates.com/blog"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dua-pilates.com/en/blog"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dua-pilates.com/blog"/>
+    <lastmod>2027-01-01</lastmod>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://dua-pilates.com/blog/reformer</loc>
+    <xhtml:link rel="alternate" hreflang="sq" href="https://dua-pilates.com/blog/reformer"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dua-pilates.com/en/blog/reformer"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dua-pilates.com/blog/reformer"/>
+    <lastmod>2027-01-01</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://dua-pilates.com/en/blog/reformer</loc>
+    <xhtml:link rel="alternate" hreflang="sq" href="https://dua-pilates.com/blog/reformer"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://dua-pilates.com/en/blog/reformer"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dua-pilates.com/blog/reformer"/>
+    <lastmod>2027-01-01</lastmod>
+    <priority>0.5</priority>
+  </url>
 </urlset>
