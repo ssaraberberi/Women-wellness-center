@@ -166,3 +166,9 @@ body.ed .tabs{justify-content:center}
   body.ed .pack:has(.pack__flag) .pack__each{grid-row:3}
   body.ed .pack:has(.pack__flag) .pack__go{grid-row:1/4}
 }
+
+/* ---------- photos from the studio: all on the page ---------- */
+.ed-photos__grid{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,1.2vw,16px);padding:0 var(--gut);max-width:1440px;margin:0 auto}
+.ed-photos__item{margin:0;overflow:hidden;background:var(--ivory-deep,#EAE5DB)}
+.ed-photos__item img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover}
+@media (max-width:699px){.ed-photos__grid{grid-template-columns:repeat(2,1fr);gap:6px;padding:0 12px}}

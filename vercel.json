@@ -28,6 +28,26 @@
       "source": "/book/klase",
       "destination": "/book",
       "permanent": false
+    },
+    {
+      "source": "/blog",
+      "destination": "/#photos",
+      "permanent": true
+    },
+    {
+      "source": "/blog/(.*)",
+      "destination": "/#photos",
+      "permanent": true
+    },
+    {
+      "source": "/en/blog",
+      "destination": "/en#photos",
+      "permanent": true
+    },
+    {
+      "source": "/en/blog/(.*)",
+      "destination": "/en#photos",
+      "permanent": true
     }
   ],
   "rewrites": [
