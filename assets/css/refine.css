@@ -69,12 +69,6 @@ body.ed .ed-visit__map iframe{filter:grayscale(1) contrast(.92) brightness(1.03)
 body.ed .ed-mark--foot .ed-mark__caps{font-size:clamp(72px,10vw,128px)}
 body.ed .ed-foot__links a{padding:8px 0}
 
-/* Promotion bar: one line on a phone. */
-@media (max-width:600px){
-  .promo-bar > span + span{display:none}
-  .promo-bar{gap:10px}
-}
-
 /* ---------- spa page: the same voice in the menu and buttons ---------- */
 .spa-page .nav__links a{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase}
 .spa-page .btn,.spa-page .nav__book{font-size:11.5px;letter-spacing:.2em}

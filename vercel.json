@@ -15,6 +15,16 @@
       "permanent": true
     },
     {
+      "source": "/janar",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/en/janar",
+      "destination": "/en",
+      "permanent": true
+    },
+    {
       "source": "/book/klase",
       "destination": "/book",
       "permanent": false
