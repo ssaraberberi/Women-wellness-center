@@ -73,3 +73,40 @@ body.ed .ed-foot__links a{padding:8px 0}
 .spa-page .nav__links a{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase}
 .spa-page .btn,.spa-page .nav__book{font-size:11.5px;letter-spacing:.2em}
 .spa-page .svc__opt .go,.spa-page .go{padding:12px 0 6px}
+
+/* ---------- packages: the hours switch, and a tidy card on phones ---------- */
+.hours-switch{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);margin:0 auto clamp(24px,3vw,36px)}
+.hours-switch__btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:14px 10px;background:transparent;border:0;font:inherit;cursor:pointer;transition:background .3s var(--ease),color .3s var(--ease)}
+.hours-switch__btn + .hours-switch__btn{border-left:1px solid var(--line)}
+.hours-switch__name{font-family:var(--sans);font-size:11px;letter-spacing:.18em;text-transform:uppercase;line-height:1.2}
+.hours-switch__time{font-family:var(--sans);font-size:13px;letter-spacing:.02em;opacity:.75;font-variant-numeric:tabular-nums;line-height:1.2}
+
+@media (max-width:759px){
+  body.ed .pack{grid-template-columns:minmax(0,1fr) auto;column-gap:16px;row-gap:4px;align-items:baseline;padding:24px 0}
+  body.ed .pack__flag{grid-column:1/-1;grid-row:1;justify-self:start;margin:0 0 8px;font-size:9.5px;padding:3px 8px}
+  body.ed .pack__name{grid-column:1;grid-row:2;font-size:25px;line-height:1.1;margin:0}
+  body.ed .pack__price,body.ed .pack__soon{grid-column:2;grid-row:2;margin:0;text-align:right;font-size:19px;white-space:nowrap}
+  body.ed .pack__soon{font-size:14px}
+  body.ed .pack__rhythm,body.ed .pack__sub{grid-column:1;grid-row:3;font-size:14px;margin:0}
+  body.ed .pack__each{grid-column:2;grid-row:3;text-align:right;font-size:13px;margin:0;white-space:nowrap}
+  body.ed .pack__note{grid-column:1/-1;grid-row:5;margin-top:6px}
+  body.ed .pack__go{grid-column:1/-1;grid-row:4;justify-self:start;align-self:start;margin-top:10px;padding:4px 0 4px;font-size:10.5px}
+  body.ed .pack__go::after{content:" \2192"}
+  /* the whole card opens the package */
+  body.ed .pack__go::before{content:"";position:absolute;inset:0}
+  body.ed .pack:active{background:rgba(72,31,48,.03)}
+  body.ed .single{position:relative;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;row-gap:4px;align-items:baseline;padding:20px 0}
+  body.ed .single__name{grid-column:1;grid-row:1;font-size:21px;margin:0}
+  body.ed .single__name span{display:block;margin:4px 0 0;font-size:14px;color:var(--taupe)}
+  body.ed .single__price,body.ed .single .pack__soon{grid-column:2;grid-row:1;text-align:right;font-size:19px;margin:0;white-space:nowrap}
+  body.ed .single__go{grid-column:1/-1;grid-row:2;justify-self:start;margin-top:10px;padding:4px 0;font-size:10.5px}
+  body.ed .single__go::after{content:" \2192"}
+  body.ed .single__go::before{content:"";position:absolute;inset:0}
+  body.ed .treat,body.ed .combo{position:relative;grid-template-columns:minmax(0,1fr);row-gap:6px;padding:22px 0}
+  body.ed .treat > *,body.ed .combo > *{grid-column:1;grid-row:auto}
+  body.ed .treat__name,body.ed .combo__name{font-size:22px;line-height:1.15;margin:0}
+  body.ed .combo__flag{justify-self:start;margin:0 0 4px;font-size:9.5px;padding:3px 8px}
+  body.ed .treat__go,body.ed .combo__go{order:9;justify-self:start;margin-top:8px;padding:4px 0;font-size:10.5px}
+  body.ed .treat__go::after,body.ed .combo__go::after{content:" \2192"}
+  body.ed .treat__go::before,body.ed .combo__go::before{content:"";position:absolute;inset:0}
+}
